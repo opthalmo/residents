@@ -101,6 +101,40 @@ tr:hover td{background:color-mix(in srgb,var(--tl) 55%,transparent)}
 .content{padding-bottom:96px}.top h1{font-size:20px}
 #t{bottom:88px}
 .auth{grid-template-columns:1fr}.ab{padding:28px 24px}.abi ul{display:none}.abi h2{font-size:22px}}
+
+/* ===== Pro theme ===== */
+body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(--teal) 14%,transparent),transparent 60%),var(--bg);letter-spacing:.1px}
+.side{background:linear-gradient(180deg,#0c2428,#0f3135 60%,#0b2124);border-inline-start:1px solid #ffffff10}
+.brand{border-bottom:1px solid #ffffff14;margin-bottom:8px}
+#nav button{border-radius:12px;transition:background .18s,color .18s,transform .18s}
+#nav button:hover{transform:translateX(-2px)}
+#nav button.on{background:linear-gradient(90deg,#5fd0c826,#ffffff12)}
+.av{background:linear-gradient(135deg,#7fe0d6,#35b8af);box-shadow:0 4px 14px #35b8af55}
+.top{position:sticky;top:0;z-index:4;margin:-26px calc(-1*clamp(16px,3vw,40px)) 20px;padding:16px clamp(16px,3vw,40px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);align-items:center}
+.top h1{font-size:26px;font-weight:700;letter-spacing:-.2px}
+.card{border-radius:18px;border-color:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(15,42,46,.05),0 12px 32px -12px rgba(15,42,46,.14);transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 2px 4px rgba(15,42,46,.06),0 18px 40px -14px rgba(15,42,46,.2)}
+.card h3{font-size:16px;display:flex;align-items:center;gap:8px}
+.card h3::before{content:"";width:4px;height:16px;border-radius:4px;background:linear-gradient(var(--teal),var(--teal2))}
+.hero{background:linear-gradient(135deg,#063f3d,#0b7a75 60%,#17a79f);box-shadow:0 18px 40px -16px #0b7a7599}
+button:not(.o):not(.d):not(.g):not(.s){background:linear-gradient(135deg,var(--teal),var(--teal2));border-color:transparent;box-shadow:0 6px 16px -8px var(--teal)}
+button{letter-spacing:.2px}
+.kpi{text-align:center;padding:16px 12px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c,var(--teal))}
+.kpi .n{font-size:32px;font-weight:700;line-height:1.2;color:var(--c,var(--ink));font-variant-numeric:tabular-nums}
+.bal div{border-radius:16px;padding:16px 18px}
+.bal strong{font-size:32px;background:linear-gradient(135deg,var(--teal),var(--teal2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pr{display:block;height:7px;border-radius:9px;background:var(--line);margin-top:10px;overflow:hidden}
+.pr u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--teal),#5fd0c8);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+table{border-collapse:separate;border-spacing:0}
+th{position:sticky;top:0}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+th:first-child{border-start-start-radius:10px}th:last-child{border-start-end-radius:10px}
+.b{font-weight:700;letter-spacing:.2px}
+input,select,textarea{border-radius:12px;padding:11px 13px}
+#t{border-radius:14px;padding:13px 22px;font-weight:500}
+#lo{display:inline-flex;gap:6px;align-items:center}
+@media(max-width:860px){.top{margin-top:-26px;top:56px}.top h1{font-size:21px}}
 @media print{.side,#t,button,.acts{display:none!important}.app{display:block}.content{padding:0;max-width:none}.card{box-shadow:none;break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -202,7 +236,7 @@ function shell(){
  <div class="mb"><button class="g" onclick="run(chPw)">كلمة المرور</button><button class="g" onclick="run(logout)">خروج</button></div></div></aside>
  <div class="content"><div class="top"><h1 id="ttl"></h1><span class="mut" id="dt"></span><button class="g" id="bell" onclick="bellToggle()" aria-label="الإشعارات" style="position:relative;margin-inline-start:auto">${ico('bell')}<span id="bellc" style="display:none;position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;align-items:center;justify-content:center;padding:0 4px"></span></button></div><div id="bellp" class="card" style="display:none;position:fixed;top:64px;inset-inline-end:16px;width:min(380px,92vw);max-height:70vh;overflow:auto;z-index:60;box-shadow:0 12px 32px rgba(0,0,0,.18)"></div><main id="main"></main></div></div>`;
  $('#dt').textContent=new Date().toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- bellRefresh();clearInterval(bellT);bellT=setInterval(bellRefresh,60000);
+ $('.top').insertAdjacentHTML('beforeend','<button class="o s" id="lo" onclick="if(confirm(\'تسجيل الخروج؟\'))run(logout)">تسجيل الخروج</button>');bellRefresh();clearInterval(bellT);bellT=setInterval(bellRefresh,60000);
  if(chN)sb.removeChannel(chN);
  chN=sb.channel('nt').on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+me.id},()=>bellRefresh()).subscribe();
 }
@@ -249,8 +283,8 @@ async function vReq(){
   q(sb.from('permission_requests').select('*').eq('resident_id',res.id).order('created_at',{ascending:false}).limit(15))]);
  const cancel=(t,r)=>['pending','approved'].includes(r.status)?`<button class="d s" onclick="run(()=>cancelReq('${t}','${r.id}'))">إلغاء</button>`:'';
  M(`<div class="card"><h3>أرصدتي</h3><div class="bal">${bal.map(b=>`<div><span class="mut">${E(b.name_ar)}</span><strong>${b.remaining-b.pending}</strong>
-  <span class="mut">متبقٍّ من ${b.entitled} يوم${b.pending?' (قيد الموافقة '+b.pending+')':''}</span></div>`).join('')}
-  <div><span class="mut">الأذونات هذا الشهر</span><strong>${(use.remaining_minutes/60).toFixed(1)}</strong><span class="mut">ساعة متبقية من ${use.cap_minutes/60}</span></div></div></div>
+  <span class="mut">متبقٍّ من ${b.entitled} يوم${b.pending?' (قيد الموافقة '+b.pending+')':''}</span><i class="pr"><u style="width:${Math.max(0,Math.min(100,100*(b.remaining-b.pending)/(b.entitled||1)))}%"></u></i></div>`).join('')}
+  <div><span class="mut">الأذونات هذا الشهر</span><strong>${(use.remaining_minutes/60).toFixed(1)}</strong><span class="mut">ساعة متبقية من ${use.cap_minutes/60}</span><i class="pr"><u style="width:${Math.max(0,Math.min(100,100*use.remaining_minutes/(use.cap_minutes||1)))}%"></u></i></div></div></div>
  <div class="card"><h3>طلب إجازة</h3><div class="grid">
   <div><label>النوع</label><select id="lt">${types.map(t=>`<option value="${t.id}">${E(t.name_ar)}${t.requires_attachment?' (مستند إلزامي)':''}</option>`).join('')}</select></div>
   <div><label>مستند (PDF أو صورة)</label><input id="lf" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"></div>
@@ -573,9 +607,9 @@ async function vDash(){
  if(k===null||mrows===null)return M('<div class="card"><b>اللوحة غير مفعّلة بعد.</b><br><span class="mut">شغّل ملف dashboard.sql في Supabase.</span></div>');
  const td=k[0]||{},ctl=`<div class="card"><div class="g3"><div><label>القسم</label><select onchange="dDept=this.value;go('dash')"><option value="">كل الأقسام</option>${deps.map(d=>`<option value="${d.id}" ${d.id===dDept?'selected':''}>${E(d.name_ar)}</option>`).join('')}</select></div></div>
   <div class="acts" style="margin-top:10px"><button class="o s" onclick="dMonth=monthNav(dMonth,-1);go('dash')">الشهر السابق</button><b>${mn(first)}</b><button class="o s" onclick="dMonth=monthNav(dMonth,1);go('dash')">الشهر التالي</button></div></div>`;
- const kp=(n,l,c)=>`<div class="card" style="text-align:center;padding:14px"><div style="font-size:28px;font-weight:700;color:${c}">${n}</div><div class="mut">${l}</div></div>`;
+ const kp=(n,l,c)=>`<div class="card kpi" style="--c:${c}"><div class="n">${n}</div><div class="mut">${l}</div></div>`;
  const pend=(pa||[]).length+(sp||[]).length+(co||[]).length;
- const kpis=`<h3 style="margin:4px 0 8px">اليوم</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">${kp(td.present||0,'حاضر',SC.present)}${kp(td.late||0,'متأخر',SC.late)}${kp(td.absent||0,'غائب',SC.absent)}${kp(td.on_leave||0,'في إجازة',SC.on_leave)}${kp(td.on_shift||0,'مناوب',SC.on_shift)}${kp(pend,'بانتظار قرارك','var(--teal2)')}</div>`;
+ const kpis=`<h3 style="margin:4px 0 8px">اليوم</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">${kp(td.present||0,'حاضر',SC.present)}${kp(td.late||0,'متأخر',SC.late)}${kp(td.absent||0,'غائب',SC.absent)}${kp(td.on_leave||0,'في إجازة',SC.on_leave)}${kp(td.on_shift||0,'مناوب',SC.on_shift)}${kp((()=>{const a=(td.present||0)+(td.late||0),d=a+(td.absent||0);return d?Math.round(100*a/d)+'%':'—'})(),'نسبة الحضور اليوم','var(--ok)')}${kp(pend,'بانتظار قرارك','var(--teal2)')}</div>`;
  const sums=['present','late','absent','on_leave','on_shift','excused'].map(s=>({label:ST[s],value:mrows.reduce((a,r)=>a+(r[s]||0),0),color:SC[s]}));
  const dn=dDept?(deps.find(d=>d.id===dDept)||{}).name_ar:null,ab2=(ab||[]).filter(r=>!dn||r.department_name===dn);
  const lv={};ab2.filter(r=>r.kind==='leave'&&r.status==='approved').forEach(r=>{lv[r.label]=(lv[r.label]||0)+1});
