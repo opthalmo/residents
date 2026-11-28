@@ -190,6 +190,7 @@ function login(){
  <div class="fld"><label>اسم المستخدم</label><input id="em" type="text" autocomplete="username" placeholder="اسمك الكامل كما هو مسجل"></div>
  <div class="fld"><label>كلمة المرور</label><input id="pw" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key==='Enter')run(doLogin)"></div>
  <button style="width:100%;padding:11px" onclick="run(doLogin)">دخول</button>
+ <p style="text-align:center;margin:14px 0 0"><button type="button" class="o s" onclick="forgotPw()">نسيت كلمة المرور؟</button></p>
  ${PRESET.url?'':`<p style="text-align:center;margin:16px 0 0"><button class="o s" onclick="localStorage.removeItem('rms');boot()">تغيير المشروع</button></p>`}</div>`);
 }
 async function doLogin(){
@@ -220,7 +221,7 @@ async function boot(){
   sb.from('swap_approvers').select('user_id').eq('user_id',me.id).maybeSingle()]);
  if(rs.error)setTimeout(()=>toast('تعذّر قراءة سجل المقيم: '+rs.error.message,1),500);
  roles=r.data||[];res=rs.data;swapAppr=!!ap.data;uname=p.data?.full_name_ar||me.email;
- shell();go('today');
+ shell();go('today');if(me.user_metadata?.must_change_password)setTimeout(()=>chPw(true),400);
 }
 function shell(){
  const T=[['today','اليوم'],['prog','البرنامج'],['req','إجازات وأذونات'],['shifts','مناوباتي']];
@@ -894,16 +895,16 @@ async function resetPw(id){
  const d=await adm({action:'reset_password',user_id:id});
  UR={name:p.full_name_ar,email:'',password:d.password};editId=null;go('users');
 }
-function chPw(){
+function chPw(forced){
  $('#pwdlg')?.remove();
  const d=document.createElement('dialog');d.id='pwdlg';
  d.style.cssText='border:0;padding:0;background:transparent;width:min(380px,92vw)';
- d.innerHTML=`<form class="card" style="margin:0" onsubmit="event.preventDefault();run(savePw)"><h3>تغيير كلمة المرور</h3>
+ d.innerHTML=`<form class="card" style="margin:0" onsubmit="event.preventDefault();run(savePw)"><h3>تغيير كلمة المرور</h3>${forced?'<p class="mut">كلمة مرورك مؤقتة. اختر كلمة مرور جديدة للمتابعة.</p>':''}
   <div class="fld"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="np1" type="password" dir="ltr" autocomplete="new-password"></div>
   <div class="fld"><label>تأكيد كلمة المرور</label><input id="np2" type="password" dir="ltr" autocomplete="new-password"></div>
   <p id="pwerr" role="alert" style="color:#dc2626;margin:0 0 10px"></p>
-  <div class="acts"><button type="submit">حفظ</button><button type="button" class="o" onclick="$('#pwdlg').remove()">إلغاء</button></div></form>`;
- d.addEventListener('close',()=>d.remove());
+  <div class="acts"><button type="submit">حفظ</button>${forced?'':`<button type="button" class="o" onclick="$('#pwdlg').remove()">إلغاء</button>`}</div></form>`;
+ d.addEventListener('close',()=>d.remove());if(forced)d.addEventListener('cancel',e=>e.preventDefault());
  document.body.appendChild(d);d.showModal();
 }
 async function savePw(){
@@ -911,7 +912,7 @@ async function savePw(){
  if(p.length<8)return err('كلمة المرور قصيرة، 8 أحرف على الأقل');
  if(p!==p.trim())return err('لا تبدأ أو تنهِ كلمة المرور بفراغ');
  if(p!==$('#np2').value)return err('كلمتا المرور غير متطابقتين');
- const {error}=await sb.auth.updateUser({password:p});
+ const {error}=await sb.auth.updateUser({password:p,data:{must_change_password:false}});
  if(error)return err(error.message);
  $('#pwdlg').remove();toast('تم تغيير كلمة المرور');
 }
@@ -944,6 +945,7 @@ async function qrScan(){
   setTimeout(tick,250)};
  tick();
 }
+function forgotPw(){alert('لإعادة تعيين كلمة مرورك، تواصل مع رئيس المقيمين أو إدارة المشفى.\nسيعطونك كلمة مرور مؤقتة، وبتغيّرها مباشرة عند أول دخول.')}
 boot();
 </script>
 </body>
