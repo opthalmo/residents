@@ -7,6 +7,8 @@
 <title>نظام إدارة المقيمين</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
 :root{--bg:#f3f7f6;--sf:#fff;--ink:#0f2a2e;--mut:#62797a;--line:#dde7e5;--teal:#0b7a75;--teal2:#085e5a;--tl:#e1f0ee;--on:#fff;--bad:#b3261e;--badl:#fbe3e0;--ok:#17724a;--okl:#dcf2e6;--warn:#8a5200;--warnl:#fcefd0;--side:#0f2a2e;--r:14px;--sh:0 1px 2px rgba(15,42,46,.06),0 8px 24px rgba(15,42,46,.05)}
 @media(prefers-color-scheme:dark){:root{--bg:#0b191b;--sf:#122a2d;--ink:#e6f0ee;--mut:#8aa5a4;--line:#22403f;--teal:#35b8af;--teal2:#5fd0c8;--tl:#143b3c;--on:#062a28;--bad:#ff8a80;--badl:#3d1f1d;--ok:#6fdca4;--okl:#17382a;--warn:#f2c46a;--warnl:#3b2f12;--side:#081213;--sh:none}}
@@ -236,7 +238,7 @@ function shell(){
  <div class="mb"><button class="g" onclick="run(chPw)">كلمة المرور</button><button class="g" onclick="run(logout)">خروج</button></div></div></aside>
  <div class="content"><div class="top"><h1 id="ttl"></h1><span class="mut" id="dt"></span><button class="g" id="bell" onclick="bellToggle()" aria-label="الإشعارات" style="position:relative;margin-inline-start:auto">${ico('bell')}<span id="bellc" style="display:none;position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;align-items:center;justify-content:center;padding:0 4px"></span></button></div><div id="bellp" class="card" style="display:none;position:fixed;top:64px;inset-inline-end:16px;width:min(380px,92vw);max-height:70vh;overflow:auto;z-index:60;box-shadow:0 12px 32px rgba(0,0,0,.18)"></div><main id="main"></main></div></div>`;
  $('#dt').textContent=new Date().toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- $('.top').insertAdjacentHTML('beforeend','<button class="o s" id="lo" onclick="if(confirm(\'تسجيل الخروج؟\'))run(logout)">تسجيل الخروج</button>');bellRefresh();clearInterval(bellT);bellT=setInterval(bellRefresh,60000);
+ $('.top').insertAdjacentHTML('beforeend','<button class="o s" id="lo" onclick="if(confirm(\'تسجيل الخروج؟\'))run(logout)">تسجيل الخروج</button>');if(res)$('.top').insertAdjacentHTML('beforeend','<button class="s" id="qs" onclick="run(qrScan)">مسح QR للحضور</button>');bellRefresh();clearInterval(bellT);bellT=setInterval(bellRefresh,60000);
  if(chN)sb.removeChannel(chN);
  chN=sb.channel('nt').on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+me.id},()=>bellRefresh()).subscribe();
 }
@@ -709,7 +711,7 @@ async function rcShow(){
  <p class="mut">${en.length-pend} من ${en.length} تم تفقدهم</p>
  ${en.map(e=>`<div class="row"><b>${E(e.profiles?.profile?.full_name_ar||'—')}</b>
   <span class="chips acts">${Object.entries(MK).map(([k,l])=>`<button class="${e.mark===k?'on':''}" ${open?'':'disabled'} onclick="run(()=>rcMark('${s.id}','${e.resident_id}','${k}'))">${l}</button>`).join('')}</span></div>`).join('')}
- ${open?`<br><button onclick="run(()=>rcClose('${s.id}',${pend}))">إغلاق الجلسة</button>`:''}</div>`;
+ ${open?`<br><div class="acts"><button onclick="run(()=>rcQr('${s.id}'))">عرض QR للحضور</button><button class="o" onclick="run(()=>rcClose('${s.id}',${pend}))">إغلاق الجلسة</button></div>`:''}</div>`;
 }
 async function rcOpen(){await call('open_rollcall',{_department_id:rcDept,_type:$('#rtype').value});toast('تم فتح الجلسة');await rcShow()}
 async function rcMark(s,r,m){await call('mark_rollcall',{_session_id:s,_resident_id:r,_mark:m});await rcShow()}
@@ -912,6 +914,35 @@ async function savePw(){
  const {error}=await sb.auth.updateUser({password:p});
  if(error)return err(error.message);
  $('#pwdlg').remove();toast('تم تغيير كلمة المرور');
+}
+/* ---------- QR للتفقد ---------- */
+let qrT=null,camS=null;
+function stopCam(){camS?.getTracks().forEach(t=>t.stop());camS=null}
+function dlg(id,html){$('#'+id)?.remove();const d=document.createElement('dialog');d.id=id;
+ d.style.cssText='border:0;padding:0;background:transparent;width:min(420px,94vw)';
+ d.innerHTML=`<div class="card" style="margin:0;text-align:center">${html}</div>`;
+ d.addEventListener('close',()=>{d.remove();clearInterval(qrT);stopCam()});document.body.appendChild(d);d.showModal()}
+async function rcQr(sid){
+ dlg('qrdlg','<h3>رمز الحضور</h3><div id="qrimg" style="background:#fff;color:#000;padding:14px;border-radius:14px;display:inline-block;min-width:200px;min-height:200px"></div><p class="mut">يتجدد تلقائياً. اطلب من المقيمين مسحه من التطبيق.</p><button class="o" onclick="$(\'#qrdlg\').close()">إغلاق</button>');
+ const draw=async()=>{try{const r=await call('rollcall_qr_token',{_session_id:sid});const g=qrcode(0,'M');g.addData(r.code);g.make();$('#qrimg').innerHTML=g.createSvgTag(6,0)}catch(e){clearInterval(qrT);$('#qrimg').textContent=e.message||'تعذّر إنشاء الرمز'}};
+ await draw();qrT=setInterval(draw,20000);
+}
+async function qrScan(){
+ dlg('scdlg','<h3>مسح رمز الحضور</h3><video id="cv" playsinline muted style="width:100%;border-radius:14px;background:#000"></video><p class="mut" id="cm">وجّه الكاميرا نحو الرمز</p><button class="o" onclick="$(\'#scdlg\').close()">إغلاق</button>');
+ try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
+ catch(e){$('#cm').textContent='تعذّر فتح الكاميرا. اسمح بالوصول للكاميرا من إعدادات المتصفح';return}
+ const v=$('#cv');v.srcObject=camS;await v.play();
+ const bd='BarcodeDetector' in window?new BarcodeDetector({formats:['qr_code']}):null;
+ const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let busy=false;
+ const tick=async()=>{
+  if(!camS||!$('#scdlg'))return;let code=null;
+  try{if(bd){code=(await bd.detect(v))[0]?.rawValue}
+   else if(window.jsQR&&v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);const im=x.getImageData(0,0,c.width,c.height);code=jsQR(im.data,c.width,c.height)?.data}}catch(e){}
+  if(code&&!busy&&code.startsWith('RC1.')){busy=true;
+   try{const r=await call('rollcall_qr_scan',{_code:code});$('#scdlg').close();toast(r.already?'حضورك مسجّل مسبقاً':'تم تسجيل حضورك ✓')}
+   catch(e){$('#cm').textContent=e.message||'فشل التسجيل';setTimeout(()=>{busy=false},2500)}}
+  setTimeout(tick,250)};
+ tick();
 }
 boot();
 </script>
