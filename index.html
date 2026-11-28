@@ -139,6 +139,70 @@ input,select,textarea{border-radius:12px;padding:11px 13px}
 @media(max-width:860px){.top{margin-top:-26px;top:56px}.top h1{font-size:21px}}
 @media print{.side,#t,button,.acts{display:none!important}.app{display:block}.content{padding:0;max-width:none}.card{box-shadow:none;break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== طبقة التصميم الاحترافي ===== */
+:root{--bg:#f4f6f8;--sf:#fff;--ink:#0c2024;--mut:#5a7074;--line:#e2e9ec;--teal:#0a7a76;--teal2:#075a57;--tl:#e3f2f0;--acc:#14b8a6;--g:linear-gradient(135deg,#0a7a76 0%,#0e9a91 100%);--r:16px;--sh:0 1px 1px rgba(12,32,36,.04),0 3px 6px rgba(12,32,36,.04),0 18px 40px -14px rgba(12,32,36,.14)}
+@media(prefers-color-scheme:dark){:root{--bg:#081315;--sf:#0f2326;--ink:#e8f1f0;--mut:#8ea9ab;--line:#1c3639;--teal:#2dd4bf;--teal2:#5eead4;--tl:#10393a;--acc:#2dd4bf;--g:linear-gradient(135deg,#0d9488 0%,#14b8a6 100%);--sh:0 1px 0 rgba(255,255,255,.03) inset,0 18px 40px -16px rgba(0,0,0,.6)}}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+body{font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+.side{background:linear-gradient(180deg,#0c2a2e 0%,#071a1d 100%);box-shadow:inset -1px 0 0 #ffffff0d}
+.brand svg{color:#5eead4;filter:drop-shadow(0 4px 12px #14b8a666)}
+#nav button{box-shadow:none;border-radius:12px;padding:11px 14px}
+#nav button svg{opacity:.85}
+#nav button.on{background:linear-gradient(90deg,#ffffff08,#ffffff1c);box-shadow:inset -3px 0 0 var(--acc),0 0 0 1px #ffffff10}
+#nav button.on svg{color:#5eead4;opacity:1}
+.av{background:linear-gradient(135deg,#5eead4,#14b8a6);box-shadow:0 6px 14px -4px #14b8a688}
+.mb .g{box-shadow:none;background:#ffffff14;border-radius:10px}
+.top h1{font-size:28px;letter-spacing:-.3px}
+.top .mut{background:var(--sf);border:1px solid var(--line);padding:4px 14px;border-radius:99px;font-size:12.5px}
+.card{border-radius:var(--r);box-shadow:var(--sh)}
+.card>h3::before{content:"";display:inline-block;width:4px;height:15px;border-radius:4px;background:var(--g);margin-inline-end:9px;vertical-align:-2px}
+.hero{background:radial-gradient(120% 140% at 100% 0%,#14b8a6 0%,transparent 55%),linear-gradient(135deg,#064e4b,#0a7a76);position:relative;overflow:hidden;border:0}
+.hero::after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;inset-block-end:-130px;inset-inline-start:-70px;background:#ffffff10;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero>h3::before{background:#fff}
+.hero button.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff99}
+.hero button{box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
+.kpi{background:linear-gradient(180deg,color-mix(in srgb,var(--c,var(--teal)) 10%,var(--sf)),var(--sf));border-top:3px solid var(--c,var(--teal));padding:18px 12px;transition:transform .2s,box-shadow .2s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi .n{font-size:34px}
+.bal div,.card .bal div{background:linear-gradient(135deg,var(--sf),color-mix(in srgb,var(--tl) 60%,var(--sf)));border-radius:16px}
+.bal strong{font-size:30px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+input,select,textarea{border-radius:12px;min-height:42px}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 18%,transparent)}
+button{background:var(--g);border:0;padding:10px 20px;border-radius:12px;font-weight:600;box-shadow:0 1px 0 #ffffff30 inset,0 8px 16px -8px rgba(10,122,118,.7)}
+button:hover{background:var(--g);filter:brightness(1.07);transform:translateY(-1px)}
+button.o{background:transparent;color:var(--teal2);box-shadow:inset 0 0 0 1.5px var(--teal)}
+button.o:hover{background:var(--tl);filter:none}
+button.d{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+button.d:hover{background:var(--badl);filter:none}
+button.s{padding:6px 14px;border-radius:10px;font-size:13px;box-shadow:none}
+button.o.s,button.d.s{box-shadow:inset 0 0 0 1.5px currentColor}
+.chips button{box-shadow:none;transition:all .15s}
+button:disabled{box-shadow:none;filter:grayscale(.4)}
+.b{border:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+table{border-collapse:separate;border-spacing:0}
+th{background:color-mix(in srgb,var(--tl) 65%,var(--sf));color:var(--teal2);font-size:12px;letter-spacing:.2px;border-bottom:1px solid var(--line)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 55%,var(--sf))}
+tr:hover td{background:color-mix(in srgb,var(--tl) 70%,transparent)}
+.row{transition:background .15s}
+#t{border-radius:14px;backdrop-filter:blur(10px)}
+.ab{background:radial-gradient(90% 70% at 15% 8%,#14b8a655,transparent 60%),radial-gradient(80% 80% at 95% 100%,#0e7490aa,transparent 60%),linear-gradient(150deg,#06302f,#0a7a76)}
+.af{background:var(--bg)}
+.form{background:var(--sf);border:1px solid var(--line);border-radius:22px;padding:34px 30px;box-shadow:var(--sh)}
+.exg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.ex{display:flex;flex-direction:column;gap:6px}
+.ex p{flex:1;margin:0 0 10px}
+.exi{width:48px;height:48px;border-radius:14px;background:var(--g);color:#fff;display:grid;place-items:center;box-shadow:0 12px 22px -8px rgba(10,122,118,.65);margin-bottom:6px}
+.exi svg{width:24px;height:24px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+#main>*{animation:rise .42s cubic-bezier(.2,.7,.2,1) both}
+#main>*:nth-child(2){animation-delay:.05s}#main>*:nth-child(3){animation-delay:.1s}#main>*:nth-child(4){animation-delay:.15s}#main>*:nth-child(n+5){animation-delay:.2s}
+@media(max-width:860px){
+#nav{inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;border-radius:22px;background:color-mix(in srgb,#071a1d 90%,transparent);backdrop-filter:blur(16px);border:1px solid #ffffff1a;box-shadow:0 14px 40px -10px rgba(0,0,0,.5);padding:6px}
+.content{padding-bottom:112px}#t{bottom:104px}.top h1{font-size:22px}
+.form{padding:26px 20px}}
 </style>
 </head>
 <body>
@@ -168,7 +232,7 @@ const M=h=>$('#main').innerHTML=h;
 const PRESET={url:'https://qyvqxeaidiqwhzfpafnx.supabase.co',key:'sb_publishable_7212AH9Oc8V8rMopvFpvWA_A96lJFdD'};
 const cfg=()=>PRESET.url&&PRESET.key?PRESET:JSON.parse(localStorage.getItem('rms')||'null');
 
-const IC={today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',req:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',shifts:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',appr:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',rc:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h6"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',depts:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M8 8h2M8 12h2M8 16h2M3 21h18"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',prog:'<path d="M3 5h18v14H3zM3 10h18M9 5v14M15 5v14"/>',abs:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 8h5"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',fix:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h2M12 14h2M16 14h.01M8 17.5h2"/>'};
+const IC={exp:'<path d="M12 3v12M7 11l5 5 5-5M4 20h16"/>',today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',req:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',shifts:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',appr:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',rc:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h6"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',depts:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M8 8h2M8 12h2M8 16h2M3 21h18"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',prog:'<path d="M3 5h18v14H3zM3 10h18M9 5v14M15 5v14"/>',abs:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 8h5"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',fix:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h2M12 14h2M16 14h.01M8 17.5h2"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||''}</svg>`;
 const LOGO='<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor" opacity=".2"/><path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="currentColor"/></svg>';
 const authWrap=i=>`<div class="auth"><div class="ab"><div class="abi">${LOGO}<h2>نظام إدارة المقيمين</h2><p>متابعة الحضور والتفقد والإجازات والمناوبات للأطباء المقيمين، بصلاحيات دقيقة وسجل تدقيق كامل.</p><ul><li>تسجيل حضور وتفقد لحظي</li><li>إجازات وأذونات بمسار اعتماد</li><li>تقارير جاهزة للتصدير</li></ul></div></div><div class="af">${i}</div></div>`;
@@ -230,6 +294,7 @@ function shell(){
  if(canAbs())T.push(['abs','الغيابات'],['cal','تقويم الإجازات']);
  if(canRc())T.push(['rc','التفقد'],['fix','تصحيح الحضور']);
  if(canRc()||has('hr_officer'))T.push(['rep','التقارير']);
+ if(canRc()||has('hr_officer')||isAdmin()||swapAppr)T.push(['exp','تصدير']);
  if(isAdmin())T.push(['depts','الأقسام'],['users','المستخدمون']);
  window.TABS=T;
  const top=['super_admin','hospital_admin','department_head','program_director','chief_resident','hr_officer'].find(r=>has(r));
@@ -249,7 +314,7 @@ function go(t){
  $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k===t?'on':''}" onclick="go('${k}')" ${k===t?'aria-current="page"':''}>${ico(k)}<span>${l}</span></button>`).join('');
  $('#ttl').textContent=(TABS.find(x=>x[0]===t)||[])[1]||'';
  M('<div class="sk"></div><div class="sk" style="height:150px"></div><div class="sk"></div>');
- run(()=>({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,rep:vRep})[t]());
+ run(()=>({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,rep:vRep,exp:vExp})[t]());
 }
 const noRes=()=>M('<div class="card empty">حسابك غير مسجل كمقيم، لذلك لا تتوفر هذه الشاشة. أضف سجلاً لك في جدول residents.</div>');
 
@@ -374,7 +439,7 @@ function gridCard(g,deps){
   names.filter(n=>!dayN.includes(n)).forEach(n=>slot[d][n]=g.filter(r=>r.shift_date===d&&r.template_name===n));
  });
  const cell=(d,n)=>(slot[d][n]||[]).map(r=>(r.is_mine?`<b style="color:var(--teal2)">${E(r.resident_name)}</b>`:E(r.resident_name))+(r.training_year?` <small class="mut">${yr(r.training_year)}</small>`:'')).join('، ')||'—';
- return `<div class="card" style="overflow-x:auto"><h3>البرنامج الشهري</h3>${ctl}${days.length?`<table><tr><th>التاريخ</th>${names.map(n=>`<th>${E(n)}</th>`).join('')}</tr>${days.map(d=>`<tr><td>${fd(d)}</td>${names.map(n=>`<td>${cell(d,n)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="mut">لا يوجد برنامج منشور لهذا الشهر</p>'}</div>`;
+ return `<div class="card" style="overflow-x:auto"><h3>البرنامج الشهري</h3>${ctl}<div class="acts" style="margin:0 0 12px"><button class="o s" onclick="exM=swMonth;exD=swDept;run(exportShifts)">تنزيل Excel</button></div>${days.length?`<table><tr><th>التاريخ</th>${names.map(n=>`<th>${E(n)}</th>`).join('')}</tr>${days.map(d=>`<tr><td>${fd(d)}</td>${names.map(n=>`<td>${cell(d,n)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="mut">لا يوجد برنامج منشور لهذا الشهر</p>'}</div>`;
 }
 async function swPick(id){
  const c=await call('swap_candidates',{_assignment:id});
@@ -708,9 +773,12 @@ async function rcShow(){
  if(!s)return $('#rcbox').innerHTML='<p class="mut">لا توجد جلسة تفقد اليوم لهذا القسم.</p>';
  const en=await q(sb.from('rollcall_entries').select('id,resident_id,mark,profiles:residents(profile:profiles!residents_profile_id_fkey(full_name_ar))').eq('session_id',s.id));
  const open=s.status!=='closed',pend=en.filter(e=>!e.mark).length;
+ /* غير المتفقَّدين أولاً، والمسجَّلين بأسفل القائمة، وكل مجموعة أبجدياً */
+ const nm=e=>e.profiles?.profile?.full_name_ar||'';
+ en.sort((a,b)=>!!a.mark-!!b.mark||nm(a).localeCompare(nm(b),'ar'));
  $('#rcbox').innerHTML=`<div class="card"><h3>جلسة ${s.type==='morning'?'صباحية':s.type==='evening'?'مسائية':s.type==='night'?'ليلية':'عشوائية'} <span class="b ${open?'pending':'approved'}">${open?'مفتوحة':'مغلقة'}</span></h3>
  <p class="mut">${en.length-pend} من ${en.length} تم تفقدهم</p>
- ${en.map(e=>`<div class="row"><b>${E(e.profiles?.profile?.full_name_ar||'—')}</b>
+ ${en.map((e,i)=>`${e.mark&&(!i||!en[i-1].mark)?'<p class="mut" style="margin:14px 0 4px">تم تفقدهم</p>':''}<div class="row"><b>${E(e.profiles?.profile?.full_name_ar||'—')}</b>
   <span class="chips acts">${Object.entries(MK).map(([k,l])=>`<button class="${e.mark===k?'on':''}" ${open?'':'disabled'} onclick="run(()=>rcMark('${s.id}','${e.resident_id}','${k}'))">${l}</button>`).join('')}</span></div>`).join('')}
  ${open?`<br><div class="acts"><button onclick="run(()=>rcQr('${s.id}'))">عرض QR للحضور</button><button class="o" onclick="run(()=>rcClose('${s.id}',${pend}))">إغلاق الجلسة</button></div>`:''}</div>`;
 }
@@ -946,6 +1014,190 @@ async function qrScan(){
  tick();
 }
 function forgotPw(){alert('لإعادة تعيين كلمة مرورك، تواصل مع رئيس المقيمين أو إدارة المشفى.\nسيعطونك كلمة مرور مؤقتة، وبتغيّرها مباشرة عند أول دخول.')}
+/* ---------- تصدير Excel: كاتب xlsx داخلي بدون مكتبات خارجية ---------- */
+const XL=(()=>{
+ const enc=new TextEncoder(),esc=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+ const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0};
+ const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+ function zip(files){
+  const out=[],cd=[];let off=0;
+  for(const f of files){
+   const nm=enc.encode(f.name),d=enc.encode(f.data),c=crc(d);
+   const lh=[0x50,0x4b,3,4,20,0,0,8,0,0,0,0,0x21,0,...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),0,0];
+   out.push(new Uint8Array(lh),nm,d);
+   cd.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,0x21,0,...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),nm);
+   off+=lh.length+nm.length+d.length;
+  }
+  const cdl=cd.reduce((a,x)=>a+x.length,0),end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cdl),...u32(off),0,0]);
+  const all=[...out,...cd,end],r=new Uint8Array(all.reduce((a,x)=>a+x.length,0));let p=0;for(const x of all){r.set(x,p);p+=x.length}return r;
+ }
+ const fonts=[],fills=[],borders=[],xfs=[],nfs=[],cache={};
+ function begin(){
+  fonts.length=fills.length=borders.length=xfs.length=nfs.length=0;for(const k in cache)delete cache[k];
+  fonts.push('<font><sz val="11"/><name val="Arial"/></font>');
+  fills.push('<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>');
+  borders.push('<border><left/><right/><top/><bottom/><diagonal/></border>');
+  xfs.push('<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>');
+  return style;
+ }
+ const idx=(a,x)=>{let i=a.indexOf(x);if(i<0){a.push(x);i=a.length-1}return i};
+ function style(o){
+  const k=JSON.stringify(o);if(cache[k]!=null)return cache[k];
+  const f=idx(fonts,`<font>${o.b?'<b/>':''}<sz val="${o.sz||11}"/>${o.color?`<color rgb="FF${o.color}"/>`:''}<name val="Arial"/></font>`);
+  const fl=o.fill?idx(fills,`<fill><patternFill patternType="solid"><fgColor rgb="FF${o.fill}"/><bgColor indexed="64"/></patternFill></fill>`):0;
+  const sd=c=>`<${c} style="thin"><color rgb="FF${o.bd}"/></${c}>`;
+  const b=o.bd?idx(borders,`<border>${['left','right','top','bottom'].map(sd).join('')}<diagonal/></border>`):0;
+  let nf=0;if(o.nf){let n=nfs.indexOf(o.nf);if(n<0){nfs.push(o.nf);n=nfs.length-1}nf=164+n}
+  xfs.push(`<xf numFmtId="${nf}" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"${nf?' applyNumberFormat="1"':''}><alignment horizontal="${o.h||'general'}" vertical="${o.v||'center'}"${o.wrap?' wrapText="1"':''} readingOrder="2"/></xf>`);
+  return cache[k]=xfs.length-1;
+ }
+ const col=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s};
+ const cx=(c,i,j)=>{
+  if(c==null)return '';const o=typeof c==='object'?c:{v:c},ref=col(j)+(i+1),s=o.s!=null?` s="${o.s}"`:'';
+  if(o.f!=null)return typeof o.v==='number'?`<c r="${ref}"${s}><f>${esc(o.f)}</f><v>${o.v}</v></c>`:`<c r="${ref}"${s} t="str"><f>${esc(o.f)}</f><v>${esc(o.v??'')}</v></c>`;
+  if(typeof o.v==='number'&&isFinite(o.v))return `<c r="${ref}"${s}><v>${o.v}</v></c>`;
+  if(o.v===''||o.v==null)return `<c r="${ref}"${s}/>`;
+  return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${esc(o.v)}</t></is></c>`;
+ };
+ function sheet(sh,first){
+  const rows=sh.rows.map((r,i)=>`<row r="${i+1}"${sh.h&&sh.h[i]?` ht="${sh.h[i]}" customHeight="1"`:''}>${(r||[]).map((c,j)=>cx(c,i,j)).join('')}</row>`).join('');
+  const [fx,fy]=sh.freeze||[0,0];
+  const pane=fx||fy?`<pane${fx?` xSplit="${fx}"`:''}${fy?` ySplit="${fy}"`:''} topLeftCell="${col(fx)}${fy+1}" activePane="${fx&&fy?'bottomRight':fy?'bottomLeft':'topRight'}" state="frozen"/>`:'';
+  const cols=sh.widths?`<cols>${sh.widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:'';
+  const mg=sh.merges&&sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView rightToLeft="1" showGridLines="0" workbookViewId="0"${first?' tabSelected="1"':''}>${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/>${cols}<sheetData>${rows}</sheetData>${sh.filter?`<autoFilter ref="${sh.filter}"/>`:''}${mg}<pageMargins left=".4" right=".4" top=".5" bottom=".5" header=".3" footer=".3"/><pageSetup paperSize="9" orientation="${sh.land?'landscape':'portrait'}" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+ }
+ function book(shs){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',N='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const nm=shs.map((s,i)=>s.name.replace(/[\[\]:*?\/\\]/g,' ').slice(0,31)||'Sheet'+(i+1));
+  return zip([
+   {name:'[Content_Types].xml',data:`${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${shs.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+   {name:'_rels/.rels',data:`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+   {name:'xl/workbook.xml',data:`${X}<workbook xmlns="${N}" xmlns:r="${R}"><bookViews><workbookView rightToLeft="1"/></bookViews><sheets>${nm.map((n,i)=>`<sheet name="${esc(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr fullCalcOnLoad="1"/></workbook>`},
+   {name:'xl/_rels/workbook.xml.rels',data:`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${shs.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${shs.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`},
+   {name:'xl/styles.xml',data:`${X}<styleSheet xmlns="${N}">${nfs.length?`<numFmts count="${nfs.length}">${nfs.map((f,i)=>`<numFmt numFmtId="${164+i}" formatCode="${esc(f)}"/>`).join('')}</numFmts>`:''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
+   ...shs.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheet(s,i===0)}))]);
+ }
+ const save=(bytes,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+ return{begin,book,save,col};
+})();
+
+/* ---------- شاشة التصدير ---------- */
+const ORG='مشفى وبنك العيون الجراحي';
+let exM=today().slice(0,7),exD='';
+async function vExp(){
+ const deps=await myDeps();
+ if(!deps.length)return M('<div class="card empty">لا توجد أقسام متاحة.</div>');
+ if(!deps.some(d=>d.id===exD))exD=deps[0].id;
+ M(`<div class="card"><div class="g3"><div><label>الشهر</label><input type="month" value="${exM}" onchange="if(this.value)exM=this.value"></div>
+  <div><label>القسم</label><select onchange="exD=this.value">${deps.map(d=>`<option value="${d.id}" ${d.id===exD?'selected':''}>${E(d.name_ar)}</option>`).join('')}</select></div></div></div>
+  <div class="exg"><div class="card ex"><div class="exi">${ico('rep')}</div><h3>ملف الحضور</h3>
+   <p class="mut">ملخص شهري لكل مقيم، مصفوفة الحضور اليومي بالألوان، سجل الدخول والانصراف، ونتائج جلسات التفقد.</p>
+   <button onclick="run(exportAtt)">تنزيل ملف Excel</button></div>
+  <div class="card ex"><div class="exi">${ico('shifts')}</div><h3>ملف المناوبات</h3>
+   <p class="mut">البرنامج الشهري يوماً بيوم (3 نهاري و1 ليلي)، ومصفوفة المناوبات لكل مقيم مع المجاميع والعطل.</p>
+   <button onclick="run(exportShifts)">تنزيل ملف Excel</button></div></div>`);
+}
+function xsty(){
+ const S=XL.begin();
+ const st=(b,f)=>S({h:'center',bd:'D5E2E0',fill:f,b:b});
+ return{title:S({b:1,sz:16,color:'FFFFFF',fill:'0B3B3E',h:'right'}),sub:S({sz:10,color:'62797A',h:'right'}),
+  head:S({b:1,color:'FFFFFF',fill:'0B7A75',h:'center',wrap:1,bd:'9FBDBA'}),
+  txt:S({h:'right',bd:'D5E2E0'}),txtZ:S({h:'right',bd:'D5E2E0',fill:'F4F8F7'}),hol:S({h:'right',bd:'D5E2E0',fill:'FFF3D6'}),
+  ctr:S({h:'center',bd:'D5E2E0'}),ctrZ:S({h:'center',bd:'D5E2E0',fill:'F4F8F7'}),holC:S({h:'center',bd:'D5E2E0',fill:'FFF3D6'}),
+  date:S({h:'center',bd:'D5E2E0',nf:'dd/mm/yyyy'}),dateH:S({h:'center',bd:'D5E2E0',fill:'FFF3D6',nf:'dd/mm/yyyy'}),
+  dec:S({h:'center',bd:'D5E2E0',nf:'0.0'}),pct:S({h:'center',bd:'D5E2E0',nf:'0%'}),
+  tot:S({b:1,h:'center',bd:'9FBDBA',fill:'E1F0EE'}),totT:S({b:1,h:'right',bd:'9FBDBA',fill:'E1F0EE'}),totD:S({b:1,h:'center',bd:'9FBDBA',fill:'E1F0EE',nf:'0%'}),
+  day:S({b:1,h:'center',bd:'9FD3C8',fill:'D7ECEA'}),night:S({b:1,h:'center',bd:'B9ADEB',fill:'E4DFFA'}),
+  stat:{present:st(1,'DCF2E6'),late:st(1,'FCEFD0'),absent:st(1,'FBE3E0'),on_leave:st(1,'DCE8FB'),on_shift:st(1,'EADFFB'),excused:st(1,'E8EDF2'),off_duty:st(0,'F4F8F7')}};
+}
+const xSer=d=>{const[y,m,dd]=String(d).slice(0,10).split('-').map(Number);return(Date.UTC(y,m-1,dd)-Date.UTC(1899,11,30))/864e5};
+const xDow=d=>new Date(String(d).slice(0,10)+'T00:00:00').getDay();
+const XD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function xTable(S,name,sub,heads,rows,w,o={}){
+ const n=heads.length,pad=a=>{const r=[...a];while(r.length<n)r.push(null);return r};
+ const R=[pad([{v:ORG+' — '+name,s:S.title}]),pad([{v:sub,s:S.sub}]),null,heads.map(h=>({v:h,s:S.head})),...rows];
+ return{name,rows:R,widths:w,merges:['A1:'+XL.col(n-1)+'1','A2:'+XL.col(n-1)+'2'],h:{0:30,3:30},freeze:[o.fx||0,4],land:true,filter:o.filter?`A4:${XL.col(n-1)}${R.length}`:null};
+}
+async function exportShifts(){
+ const dn=((await myDeps()).find(x=>x.id===exD)||{}).name_ar||'',first=exM+'-01',last=monthEnd(exM);
+ const g=await call('schedule_view',{_department_id:exD,_from:first,_to:last});
+ if(!g.length)throw new Error('لا يوجد برنامج مناوبات لهذا الشهر');
+ const S=xsty(),isH=d=>[5,6].includes(xDow(d)),isN=r=>String(r.template_name).includes('ليل');
+ const dates=[...new Set(g.map(r=>r.shift_date))].sort(),sub=`${dn} — ${mn(first)} — صدر بتاريخ ${today()}`;
+ const cnt=(d,n)=>g.filter(r=>r.shift_date===d&&isN(r)===n).length;
+ const dMax=Math.max(1,...dates.map(d=>cnt(d,false))),nMax=Math.max(1,...dates.map(d=>cnt(d,true)));
+ const lbl=r=>r.resident_name+(r.training_year?' ('+r.training_year+')':'');
+ const heads=['التاريخ','اليوم',...Array.from({length:dMax},(_,i)=>'نهاري '+(i+1)),...Array.from({length:nMax},(_,i)=>nMax>1?'ليلي '+(i+1):'ليلي')];
+ const rows=dates.map(d=>{
+  const h=isH(d),T=h?S.hol:S.txt,dp=g.filter(r=>r.shift_date===d&&!isN(r)).sort((a,b)=>(b.year_rank||0)-(a.year_rank||0)||a.resident_name.localeCompare(b.resident_name,'ar')),np=g.filter(r=>r.shift_date===d&&isN(r));
+  return[{v:xSer(d),s:h?S.dateH:S.date},{v:XD[xDow(d)]+(h?' (عطلة)':''),s:h?S.holC:S.ctr},
+   ...Array.from({length:dMax},(_,i)=>({v:dp[i]?lbl(dp[i]):'',s:T})),...Array.from({length:nMax},(_,i)=>({v:np[i]?lbl(np[i]):'',s:T}))]});
+ const sh1=xTable(S,'البرنامج الشهري',sub,heads,rows,[14,16,...Array(dMax+nMax).fill(26)]);
+ // مصفوفة المقيمين
+ const res=new Map();g.forEach(r=>{if(!res.has(r.resident_name))res.set(r.resident_name,{n:r.resident_name,y:r.training_year||'',m:{}});res.get(r.resident_name).m[r.shift_date]=isN(r)?'ل':'ن'});
+ const list=[...res.values()].sort((a,b)=>a.y.localeCompare(b.y)||a.n.localeCompare(b.n,'ar'));
+ const hc=dates.map((d,i)=>isH(d)?i:-1).filter(i=>i>=0),nd=dates.length;
+ const c0=2,cEnd=XL.col(c0+nd-1);
+ const R=[[{v:ORG+' — مصفوفة المناوبات',s:S.title}],[{v:sub+'   (ن = نهاري، ل = ليلي)',s:S.sub}],null,
+  [{v:'الاسم',s:S.head},{v:'السنة',s:S.head},...dates.map(d=>({v:XD[xDow(d)].slice(0,3),s:isH(d)?S.holC:S.head})),{v:'نهاري',s:S.head},{v:'ليلي',s:S.head},{v:'المجموع',s:S.head},{v:'عطل',s:S.head}],
+  [null,null,...dates.map(d=>({v:+d.slice(8),s:isH(d)?S.holC:S.head}))]];
+ list.forEach((r,k)=>{
+  const row=k+6,z=k%2?S.txtZ:S.txt,cz=k%2?S.ctrZ:S.ctr,rg=`C${row}:${cEnd}${row}`;
+  const dd=dates.filter(d=>r.m[d]==='ن').length,nn=dates.filter(d=>r.m[d]==='ل').length,hh=hc.filter(i=>r.m[dates[i]]).length;
+  R.push([{v:r.n,s:z},{v:r.y,s:cz},...dates.map(d=>({v:r.m[d]||'',s:r.m[d]==='ن'?S.day:r.m[d]==='ل'?S.night:(isH(d)?S.holC:cz)})),
+   {f:`COUNTIF(${rg},"ن")`,v:dd,s:S.tot},{f:`COUNTIF(${rg},"ل")`,v:nn,s:S.tot},{f:`${XL.col(c0+nd)}${row}+${XL.col(c0+nd+1)}${row}`,v:dd+nn,s:S.tot},
+   {f:hc.length?`COUNTA(${hc.map(i=>XL.col(c0+i)+row).join(',')})`:'0',v:hh,s:S.tot}]);
+ });
+ const sh2={name:'مصفوفة المناوبات',rows:R,widths:[22,8,...Array(nd).fill(4.6),8,8,9,8],merges:['A1:'+XL.col(c0+nd+3)+'1','A2:'+XL.col(c0+nd+3)+'2'],h:{0:30,3:24},freeze:[2,5],land:true};
+ XL.save(XL.book([sh1,sh2]),`shifts_${exM}.xlsx`);toast('تم تنزيل ملف المناوبات');
+}
+async function exportAtt(){
+ const dn=((await myDeps()).find(x=>x.id===exD)||{}).name_ar||'',first=exM+'-01',last=monthEnd(exM),a={_from:first,_to:last,_department_id:exD};
+ const safe=p=>Promise.resolve(p).catch(()=>[]);
+ const daily=async()=>{let out=[],p=0;for(;;){const {data,error}=await sb.from('attendance_records').select('work_date,status,check_in_at,check_out_at,late_minutes,worked_minutes,method,residents!inner(department_id,profile:profiles!residents_profile_id_fkey(full_name_ar,employee_no))').eq('residents.department_id',exD).gte('work_date',first).lte('work_date',last).order('work_date').range(p*1000,p*1000+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;p++}return out};
+ const [sm,dl,rr,rs]=await Promise.all([safe(call('monthly_attendance_report',{_month:first,_department_id:exD})),daily(),safe(call('rollcall_report',a)),safe(call('rollcall_sessions_report',a))]);
+ if(!sm.length&&!dl.length&&!rr.length)throw new Error('لا توجد بيانات حضور لهذا الشهر');
+ const S=xsty(),sub=`${dn} — ${mn(first)} — صدر بتاريخ ${today()}`,sheets=[];
+ const pct=(a,b)=>a+b?a/(a+b):'';
+ if(sm.length){
+  const rows=sm.map((r,i)=>{const n=i+5,z=i%2?S.txtZ:S.txt,c=i%2?S.ctrZ:S.ctr,p=pct(r.present_days+r.late_days,r.absent_days);
+   return[{v:i+1,s:c},{v:r.resident_name,s:z},{v:r.training_year||'',s:c},{v:r.present_days,s:c},{v:r.late_days,s:c},{v:r.absent_days,s:c},{v:r.leave_days,s:c},{v:r.shift_days,s:c},{v:r.total_late_minutes,s:c},{v:+r.total_worked_hours,s:S.dec},
+    {f:`IF(D${n}+E${n}+F${n}=0,"",(D${n}+E${n})/(D${n}+E${n}+F${n}))`,v:p,s:S.pct}]});
+  const e=sm.length+4,T=k=>({f:`SUM(${k}5:${k}${e})`,v:sm.reduce((s,r)=>s+(+r[{D:'present_days',E:'late_days',F:'absent_days',G:'leave_days',H:'shift_days',I:'total_late_minutes'}[k]]||0),0),s:S.tot});
+  rows.push([null,{v:'المجموع',s:S.totT},null,T('D'),T('E'),T('F'),T('G'),T('H'),T('I'),null,null]);
+  sheets.push(xTable(S,'ملخص الحضور',sub,['#','الاسم','السنة','حاضر','متأخر','غائب','إجازة','مناوبة','دقائق التأخر','ساعات العمل','نسبة الحضور'],rows,[5,26,9,9,9,9,9,9,12,12,12],{fx:2}));
+ }
+ if(dl.length){
+  const nm=r=>r.residents?.profile?.full_name_ar||'',eno=r=>r.residents?.profile?.employee_no||'';
+  const dates=[...new Set(dl.map(r=>r.work_date))].sort(),by=new Map();
+  dl.forEach(r=>{const k=nm(r);if(!by.has(k))by.set(k,{n:k,e:eno(r),m:{}});by.get(k).m[r.work_date]=r.status});
+  const list=[...by.values()].sort((x,y)=>x.n.localeCompare(y.n,'ar')),CD={present:'ح',late:'م',absent:'غ',on_leave:'إ',on_shift:'ن',excused:'ع',off_duty:'-'},nd=dates.length;
+  const R=[[{v:ORG+' — مصفوفة الحضور اليومي',s:S.title}],[{v:sub+'   (ح حاضر، م متأخر، غ غائب، إ إجازة، ن مناوب، ع معذور)',s:S.sub}],null,
+   [{v:'الرقم',s:S.head},{v:'الاسم',s:S.head},...dates.map(d=>({v:XD[xDow(d)].slice(0,3),s:[5,6].includes(xDow(d))?S.holC:S.head})),{v:'حاضر',s:S.head},{v:'متأخر',s:S.head},{v:'غائب',s:S.head}],
+   [null,null,...dates.map(d=>({v:+d.slice(8),s:[5,6].includes(xDow(d))?S.holC:S.head}))]];
+  list.forEach((r,k)=>{const row=k+6,rg=`C${row}:${XL.col(nd+1)}${row}`,c=k%2?S.ctrZ:S.ctr,cnt=s=>dates.filter(d=>r.m[d]===s).length;
+   R.push([{v:r.e,s:c},{v:r.n,s:k%2?S.txtZ:S.txt},...dates.map(d=>({v:CD[r.m[d]]||'',s:S.stat[r.m[d]]||c})),
+    {f:`COUNTIF(${rg},"ح")`,v:cnt('present'),s:S.tot},{f:`COUNTIF(${rg},"م")`,v:cnt('late'),s:S.tot},{f:`COUNTIF(${rg},"غ")`,v:cnt('absent'),s:S.tot}])});
+  sheets.push({name:'مصفوفة الحضور',rows:R,widths:[9,24,...Array(nd).fill(4.6),8,8,8],merges:['A1:'+XL.col(nd+4)+'1','A2:'+XL.col(nd+4)+'2'],h:{0:30,3:24},freeze:[2,5],land:true});
+  const flat=dl.slice().sort((x,y)=>x.work_date.localeCompare(y.work_date)||nm(x).localeCompare(nm(y),'ar')).map((r,i)=>{const z=i%2?S.txtZ:S.txt,c=i%2?S.ctrZ:S.ctr;
+   return[{v:xSer(r.work_date),s:S.date},{v:eno(r),s:c},{v:nm(r),s:z},{v:ST[r.status]||r.status,s:S.stat[r.status]||c},{v:ft(r.check_in_at),s:c},{v:ft(r.check_out_at),s:c},{v:r.late_minutes||0,s:c},{v:+((r.worked_minutes||0)/60).toFixed(2),s:S.dec},{v:r.method==='qr'?'QR':r.method==='manual'?'يدوي':'GPS',s:c}]});
+  sheets.push(xTable(S,'سجل الدخول والانصراف',sub,['التاريخ','الرقم','الاسم','الحالة','الدخول','الانصراف','التأخير (د)','ساعات العمل','الطريقة'],flat,[13,9,26,12,10,10,12,12,10],{fx:3,filter:1}));
+ }
+ if(rr.length){
+  const rows=rr.map((r,i)=>{const n=i+5,c=i%2?S.ctrZ:S.ctr,att=r.present+r.late+r.in_surgery+r.in_consultation,den=r.sessions-r.excused-r.pending;
+   return[{v:r.employee_no||'',s:c},{v:r.resident_name,s:i%2?S.txtZ:S.txt},{v:r.sessions,s:c},{v:r.present,s:c},{v:r.late,s:c},{v:r.absent,s:c},{v:r.excused,s:c},{v:r.in_surgery+r.in_consultation,s:c},{v:r.pending,s:c},
+    {f:`IF(C${n}-G${n}-I${n}<=0,"",(D${n}+E${n}+H${n})/(C${n}-G${n}-I${n}))`,v:den>0?att/den:'',s:S.pct}]});
+  sheets.push(xTable(S,'نتائج التفقد',sub,['الرقم','الاسم','الجلسات','حاضر','متأخر','غائب','معذور','عملية/استشارة','معلّق','نسبة الحضور'],rows,[9,26,10,9,9,9,9,14,9,13],{fx:2,filter:1}));
+ }
+ if(rs.length){
+  const rows=rs.map((r,i)=>{const c=i%2?S.ctrZ:S.ctr;return[{v:xSer(r.session_date),s:S.date},{v:r.department_name,s:c},{v:TY[r.session_type]||r.session_type,s:c},{v:r.status==='closed'?'مغلقة':'مفتوحة',s:c},{v:r.total,s:c},{v:r.present,s:c},{v:r.late,s:c},{v:r.absent,s:c},{v:r.excused,s:c},{v:r.pending,s:c}]});
+  sheets.push(xTable(S,'جلسات التفقد',sub,['التاريخ','القسم','النوع','الحالة','الإجمالي','حاضر','متأخر','غائب','معذور','معلّق'],rows,[13,18,10,10,10,9,9,9,9,9],{filter:1}));
+ }
+ XL.save(XL.book(sheets),`attendance_${exM}.xlsx`);toast('تم تنزيل ملف الحضور');
+}
+
 boot();
 </script>
 </body>
