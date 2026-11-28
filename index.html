@@ -1232,5 +1232,36 @@ async function exportAtt(){
 
 boot();
 </script>
+<script>
+/* ---------- شريط تثبيت التطبيق على الموبايل ---------- */
+(()=>{
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+ const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const get=()=>{try{return +localStorage.getItem('rms-install')||0}catch{return 0}};
+ /* بعد الإغلاق يرجع يظهر بعد أسبوع */
+ if(installed||(!ios&&!android)||Date.now()-get()<7*864e5)return;
+ const inApp=/FBAN|FBAV|Instagram|Line\/|; wv\)/.test(ua);
+ let ev=null,closed=false;
+ const close=()=>{closed=true;document.getElementById('insbar')?.remove()};
+ const show=(text,btn)=>{
+  if(closed)return;document.getElementById('insbar')?.remove();
+  const d=document.createElement('div');d.id='insbar';d.setAttribute('role','region');d.setAttribute('aria-label','تثبيت التطبيق');
+  d.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:9999;max-width:460px;margin:auto;background:#0b6e6b;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.6';
+  const t=document.createElement('span');t.style.flex='1';t.textContent=text;d.append(t);
+  const mk=(label,css,f)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='border:0;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer;box-shadow:none;'+css;b.onclick=f;d.append(b);return b};
+  if(btn)mk('تثبيت','background:#fff;color:#0b6e6b;font-weight:700',async()=>{const e=ev;ev=null;close();e.prompt()});
+  mk('✕','background:transparent;color:#fff',()=>{try{localStorage.setItem('rms-install',Date.now())}catch{}close()}).setAttribute('aria-label','إغلاق');
+  document.body.append(d);
+ };
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show('ثبّت التطبيق على موبايلك',true)});
+ addEventListener('appinstalled',close);
+ setTimeout(()=>{
+  if(ev)return;
+  if(inApp)show('لتثبيت التطبيق افتح الرابط من '+(ios?'Safari':'Chrome'));
+  else if(ios)show('للتثبيت: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية» (Add to Home Screen)');
+  else show('للتثبيت: من قائمة المتصفح ⋮ اختر «إضافة إلى الشاشة الرئيسية»');
+ },3000);
+})();
+</script>
 </body>
 </html>
