@@ -411,8 +411,8 @@ function gridCard(g,deps){
 }
 async function swPick(id){
  const c=await call('swap_candidates',{_assignment:id});
- $('#swpick').innerHTML=`<div class="card" style="border-color:var(--teal)"><h3>اختر المناوبة التي تريد التبديل معها</h3>${c.length?`<label>المناوبة المقابلة</label><select id="swt">${c.map(x=>`<option value="${x.assignment_id}">${fd(x.shift_date)} · ${E(x.template_name)} · ${E(x.resident_name)}</option>`).join('')}</select><br><br>
-  <label>السبب (اختياري)</label><input id="swr"><br><br><div class="acts"><button onclick="run(()=>swSend('${id}'))">إرسال الطلب</button><button class="o" onclick="$('#swpick').innerHTML=''">إغلاق</button></div>`:'<p class="mut">لا توجد مناوبات متاحة للتبديل معها (قد تسبب تعارضاً، أو لم يُنشر برنامجها بعد).</p>'}</div>`;
+ $('#swpick').innerHTML=`<div class="card" style="border-color:var(--teal)"><h3>اختر المناوبة التي تريد التبديل معها</h3><p class="mut">التبديل بين نفس المستوى فقط: الأول مع الأول، والثاني مع الثاني، والثالث مع الثالث.</p>${c.length?`<label>المناوبة المقابلة</label><select id="swt">${c.map(x=>`<option value="${x.assignment_id}">${fd(x.shift_date)} · ${E(x.template_name)} · ${E(x.resident_name)}</option>`).join('')}</select><br><br>
+  <label>السبب (اختياري)</label><input id="swr"><br><br><div class="acts"><button onclick="run(()=>swSend('${id}'))">إرسال الطلب</button><button class="o" onclick="$('#swpick').innerHTML=''">إغلاق</button></div>`:'<p class="mut">لا توجد مناوبات متاحة للتبديل معها من نفس المستوى (قد تسبب تعارضاً، أو لم يُنشر برنامجها بعد).</p>'}</div>`;
  $('#swpick').scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function swSend(id){
