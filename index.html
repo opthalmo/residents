@@ -951,10 +951,16 @@ async function repLoad(){
   <table><tr><th>الرقم</th><th>الاسم</th><th>الجلسات</th><th>حاضر</th><th>متأخر</th><th>غائب</th><th>معذور</th><th>عملية/استشارة</th><th>معلّق</th><th>النسبة</th></tr>
   ${r.map(x=>`<tr><td>${E(x.employee_no||'')}</td><td><b>${E(x.resident_name)}</b></td><td>${x.sessions}</td><td>${x.present}</td><td>${x.late}</td>
   <td>${x.absent?`<span class="b absent">${x.absent}</span>`:0}</td><td>${x.excused}</td><td>${x.in_surgery+x.in_consultation}</td><td>${x.pending}</td><td>${pct(x)}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">لا توجد جلسات تفقد بهذه الفترة</td></tr>'}</table></div>
- <div class="card" style="overflow-x:auto"><h3>الجلسات</h3>
+ <div class="card" style="overflow-x:auto"><h3>الجلسات</h3><p class="mut">اضغط على التاريخ لعرض الأسماء.</p>
   <table><tr><th>التاريخ</th><th>القسم</th><th>النوع</th><th>الحالة</th><th>الإجمالي</th><th>حاضر</th><th>متأخر</th><th>غائب</th><th>معذور</th><th>معلّق</th></tr>
-  ${s.map(x=>`<tr><td>${fd(x.session_date)}</td><td>${E(x.department_name)}</td><td>${TY[x.session_type]}</td><td>${x.status==='closed'?'مغلقة':'مفتوحة'}</td>
+  ${s.map(x=>`<tr><td><button class="o s" style="white-space:nowrap" onclick="run(()=>repNames('${x.session_id}','${x.session_date}','${x.session_type}'))">${fd(x.session_date)}</button></td><td>${E(x.department_name)}</td><td>${TY[x.session_type]}</td><td>${x.status==='closed'?'مغلقة':'مفتوحة'}</td>
   <td>${x.total}</td><td>${x.present}</td><td>${x.late}</td><td>${x.absent}</td><td>${x.excused}</td><td>${x.pending}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">لا توجد جلسات</td></tr>'}</table></div>`;
+}
+/* أسماء المقيمين في جلسة تفقد: الغائبون أولاً */
+async function repNames(sid,date,type){
+ const en=await rcLoad(sid),order=['absent','late','excused','in_surgery','in_consultation',null,'present'];
+ const groups=order.map(k=>[k,en.filter(e=>e.mark===k).sort((a,b)=>rcName(a).localeCompare(rcName(b),'ar'))]).filter(g=>g[1].length);
+ dlg('repdlg',`<h3>تفقد ${TY[type]||''} · ${fd(date)}</h3><div style="text-align:start;max-height:60vh;overflow:auto">${groups.map(([k,l])=>`<p style="margin:14px 0 6px"><span class="b ${k||'pending'}">${k?MK[k]:'لم يُتفقَّد'} (${l.length})</span></p>${l.map(e=>`<div class="row">${E(rcName(e))}</div>`).join('')}`).join('')||'<p class="mut">لا توجد أسماء</p>'}</div><br><button class="o" onclick="$('#repdlg').close()">إغلاق</button>`);
 }
 function repCsv(){
  if(!REP.length)return toast('لا توجد بيانات للتصدير',1);
