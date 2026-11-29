@@ -264,6 +264,8 @@ async function boot(){
 }
 async function logout(){
  clearInterval(bellT);
+ /* حتى لا تصل إشعارات هذا الحساب لمن يستخدم الجهاز بعده */
+ try{await Promise.race([pushOff(),new Promise(r=>setTimeout(r,2500))])}catch{}
  try{if(chN){sb.removeChannel(chN);chN=null}}catch{}
  /* إلغاء الجلسة بالسيرفر بدون انتظار (keepalive ليكمل حتى لو انعمل reload) */
  try{const {data:{session}}=await sb.auth.getSession(),c=cfg();
@@ -521,6 +523,34 @@ async function bellNew(){
  if(at>bellSeen){bellSeen=at;sndAlert(n)}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)bellRefresh()});
+/* ---------- إشعارات الموبايل (Web Push) ---------- */
+const PUSH_KEY='BIvkxx0O-rvP4zPvn5gMl1mYu4FWgirSn31zntCApoNz9StnBvl33Ncyml6ZMKtpjyonU8Xti3F9yhtYbGaa9u8';
+let pushIsOn=false;
+const pushCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushBytes=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const pushReg=async()=>{await navigator.serviceWorker.register('sw.js');return navigator.serviceWorker.ready};
+async function pushSave(sub){const j=sub.toJSON();await call('save_push',{_endpoint:j.endpoint,_p256dh:j.keys.p256dh,_auth:j.keys.auth});pushIsOn=true}
+/* عند فتح التطبيق: نربط اشتراك الجهاز بالمستخدم الحالي */
+async function pushSync(){
+ pushIsOn=false;if(!pushCan()||Notification.permission!=='granted')return;
+ try{const s=await (await pushReg()).pushManager.getSubscription();if(s)await pushSave(s)}catch(e){}
+}
+async function pushOn(){
+ if(await Notification.requestPermission()!=='granted')throw new Error('لم يُسمح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح');
+ const r=await pushReg();
+ const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(PUSH_KEY)});
+ await pushSave(s);toast('تم تفعيل إشعارات هذا الجهاز');bellDraw();
+}
+async function pushOff(){
+ if(!pushCan())return;
+ const r=await navigator.serviceWorker.getRegistration(),s=await r?.pushManager.getSubscription();
+ if(s){try{await call('delete_push',{_endpoint:s.endpoint})}catch(e){}await s.unsubscribe()}
+ pushIsOn=false;
+}
+function pushRow(){
+ if(!pushCan())return '<p class="mut" style="margin:0 0 8px">لإشعارات الموبايل على الآيفون: أضف التطبيق إلى الشاشة الرئيسية ثم افتحه منها.</p>';
+ return `<div class="acts" style="margin-bottom:8px"><button class="s${pushIsOn?' o':''}" onclick="event.stopPropagation();run(${pushIsOn?'async()=>{await pushOff();bellDraw()}':'pushOn'})">${pushIsOn?'إيقاف إشعارات هذا الجهاز':'تفعيل إشعارات الموبايل'}</button></div>`;
+}
 /* ---------- جرس الإشعارات ---------- */
 document.addEventListener('click',e=>{const p=$('#bellp');if(p&&p.style.display==='block'&&!e.target.closest('#bellp,#bell'))p.style.display='none'});
 async function bellRefresh(full){
@@ -539,7 +569,7 @@ async function bellRefresh(full){
 function bellDraw(){
  const p=$('#bellp');if(!p)return;
  p.innerHTML=`<div class="acts" style="justify-content:space-between;margin-bottom:8px"><b>الإشعارات</b>${bellU?`<button class="o s" onclick="run(bellAll)">تعليم الكل كمقروء</button>`:''}</div>`+
-  `<div class="acts" style="margin-bottom:8px"><button class="o s" onclick="event.stopPropagation();sndToggle()">${sndOn()?'🔔 الصوت مفعّل':'🔕 الصوت متوقف'}</button><button class="o s" onclick="event.stopPropagation();sndUnlock();sndPlay()">تجربة النغمة</button></div>`+
+  pushRow()+`<div class="acts" style="margin-bottom:8px"><button class="o s" onclick="event.stopPropagation();sndToggle()">${sndOn()?'🔔 الصوت مفعّل':'🔕 الصوت متوقف'}</button><button class="o s" onclick="event.stopPropagation();sndUnlock();sndPlay()">تجربة النغمة</button></div>`+
   (bellN.map(n=>`<div class="row" style="cursor:pointer;${n.read_at?'opacity:.65':''}" onclick="run(()=>bellOpen('${n.id}'))"><span>${n.read_at?'':'<b style="color:var(--teal2)">● </b>'}<b>${E(n.title)}</b>${n.body?`<br><span class="mut">${E(n.body)}</span>`:''}<br><span class="mut" style="font-size:12px">${fdt(n.created_at)}</span></span></div>`).join('')||'<p class="mut">لا توجد إشعارات</p>');
 }
 function bellToggle(){
@@ -1314,7 +1344,7 @@ function shell(){
  <div id="bellp" class="card" style="display:none;position:fixed;top:72px;inset-inline-end:16px;width:min(380px,92vw);max-height:70vh;overflow:auto;z-index:60;box-shadow:0 24px 60px -18px rgba(10,43,41,.45)"></div>
  <div class="content"><div class="top"><div><h1 id="ttl"></h1><span class="mut" id="dt"></span></div></div><main id="main"></main></div>`;
  $('#dt').textContent=new Date().toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- setTimeout(bellRefresh,1500);clearInterval(bellT);bellT=setInterval(bellRefresh,60000);
+ pushSync();setTimeout(bellRefresh,1500);clearInterval(bellT);bellT=setInterval(bellRefresh,60000);
  if(chN)sb.removeChannel(chN);
  chN=sb.channel('nt').on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+me.id},()=>bellRefresh()).subscribe();
 }
