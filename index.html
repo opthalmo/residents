@@ -165,7 +165,7 @@ dialog::backdrop{background:rgba(10,43,41,.66)}
 .brand b{display:none}.tools{margin-inline-start:auto}
 .qs span{display:none}.qs{padding:10px 12px}
 .content{padding-bottom:124px}#t{bottom:108px}
-.auth{grid-template-columns:1fr}.ab{min-height:270px;padding:32px 24px}.abi ul{display:none}.abi h2{margin:14px 0 8px}.ecg{height:140px}
+.auth{grid-template-columns:1fr}.ab{min-height:270px;padding:32px 24px}.abi ul{display:none}.abi h2{margin:14px 0 8px}.ecg{height:56px;bottom:0}
 .card{padding:18px}.mpanel{padding:20px;border-radius:26px}}
 @media print{.bar,.dock,#t,button,.acts{display:none!important}.content{padding:0}.card{break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -219,16 +219,16 @@ function saveCfg(){
  localStorage.setItem('rms',JSON.stringify({url,key}));boot();
 }
 function login(){
- $('#app').innerHTML=authWrap(`<div class="form"><h3>تسجيل الدخول</h3><p class="sub">أدخل بياناتك للمتابعة</p>
- <div class="fld"><label>اسم المستخدم</label><input id="em" type="text" autocomplete="username" placeholder="اسمك الكامل كما هو مسجل"></div>
+ $('#app').innerHTML=authWrap(`<div class="form"><h3>تسجيل الدخول</h3><p class="sub">أهلاً بك، سجّل دخولك للمتابعة</p>
+ <div class="fld"><label>الاسم الكامل</label><input id="em" type="text" autocomplete="username" placeholder="الاسم كما هو مسجّل لدى المشفى"></div>
  <div class="fld"><label>كلمة المرور</label><input id="pw" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key==='Enter')run(doLogin)"></div>
- <button style="width:100%;padding:11px" onclick="run(doLogin)">دخول</button>
+ <button style="width:100%;padding:11px" onclick="run(doLogin)">تسجيل الدخول</button>
  <p style="text-align:center;margin:14px 0 0"><button type="button" class="o s" onclick="forgotPw()">نسيت كلمة المرور؟</button></p>
  ${PRESET.url?'':`<p style="text-align:center;margin:16px 0 0"><button class="o s" onclick="localStorage.removeItem('rms');boot()">تغيير المشروع</button></p>`}</div>`);
 }
 async function doLogin(){
  let u=$('#em').value.trim();
- if(!u)throw new Error('اكتب اسم المستخدم');
+ if(!u)throw new Error('يرجى إدخال الاسم الكامل');
  if(!u.includes('@')){
   const {data,error:re}=await sb.rpc('resolve_login',{_username:u});
   if(re)throw new Error('تعذّر التحقق من الاسم (هل شغّلت دالة resolve_login؟): '+re.message);
@@ -312,8 +312,8 @@ async function vToday(){
  const open=t?.check_in_at?null:d.find(r=>r.work_date<today()&&r.check_in_at&&!r.check_out_at&&!(r.manual_reason||'').startsWith('من التفقد')&&Date.now()-new Date(r.check_in_at)<36*36e5);
  const inn=t?.check_in_at,out=t?.check_out_at;
  const canIn=!inn&&(!t||['absent','off_duty','on_shift'].includes(t.status));
- const msg=inn?(out?'انتهى دوامك لليوم ✓':'حضورك مسجّل ✓'):t?.status==='on_leave'?'أنت في إجازة اليوم':!canIn?'حالتك اليوم: '+(ST[t.status]||t.status):'لسا ما سجّلت حضورك';
- const note=[inn?'الدخول '+ft(inn):'',out?'الانصراف '+ft(out):'',t?.late_minutes?'تأخير '+t.late_minutes+' دقيقة':'',!inn&&t?.status==='on_shift'?'عندك مناوبة اليوم':'',!inn&&t?.status==='absent'?'مسجّل غياب، وفيك تسجّل حضورك':''].filter(Boolean).join(' · ');
+ const msg=inn?(out?'انتهى دوامك اليوم ✓':'تم تسجيل حضورك ✓'):t?.status==='on_leave'?'أنت في إجازة اليوم':!canIn?'حالتك اليوم: '+(ST[t.status]||t.status):'لم تسجّل حضورك بعد';
+ const note=[inn?'الدخول '+ft(inn):'',out?'الانصراف '+ft(out):'',t?.late_minutes?'تأخير '+t.late_minutes+' دقيقة':'',!inn&&t?.status==='on_shift'?'لديك مناوبة اليوم':'',!inn&&t?.status==='absent'?'مسجّل غياب، ويمكنك تسجيل حضورك':''].filter(Boolean).join(' · ');
  const bIn=c=>`<button class="${c}" onclick="att(this,checkIn)">تسجيل الحضور</button>`,bOut=c=>`<button class="${c}" onclick="att(this,checkOut)">تسجيل الانصراف</button>`;
  const btns=open?bOut('')+(canIn?bIn('o'):''):canIn?bIn(''):inn&&!out?bOut(''):'';
  M(ab+`<div class="card hero"><h3>حالتي اليوم</h3>
@@ -330,7 +330,7 @@ async function checkOut(){const c=await pos();await call('check_out',{_lat:c?.la
 /* زر واحد: بيتعطل أثناء التسجيل، والشاشة بتتحدث حتى لو فشل */
 async function att(b,fn){
  if(att.busy)return;att.busy=true;const txt=b.textContent;b.disabled=true;b.textContent='جاري التسجيل…';
- try{await Promise.race([fn(),new Promise((_,no)=>setTimeout(()=>no(new Error('الاتصال بطيء. تأكد من الإنترنت وجرّب مرة تانية')),20000))])}
+ try{await Promise.race([fn(),new Promise((_,no)=>setTimeout(()=>no(new Error('الاتصال بطيء. تحقق من الإنترنت وأعد المحاولة')),20000))])}
  catch(e){toast(e.message||String(e),1)}
  finally{att.busy=false;b.disabled=false;b.textContent=txt;if(tab==='today')go('today')}
 }
@@ -783,7 +783,7 @@ async function rcShow(){
   <select class="rcsel${o?' on':''}" aria-label="حالة أخرى" ${open?'':'disabled'} onchange="if(this.value)run(()=>rcMark(${a},this.value))"><option value="">غير ذلك…</option>${other.map(k=>`<option value="${k}" ${e.mark===k?'selected':''}>${MK[k]}</option>`).join('')}</select></span></div>`};
  $('#rcbox').innerHTML=`<div class="card"><h3>جلسة ${({morning:'صباحية',evening:'مسائية',night:'ليلية',random:'عشوائية'})[s.type]||''} <span class="b ${open?'pending':'approved'}">${open?'مفتوحة':'مغلقة'}</span></h3>
  <p class="mut">${en.length-pend} من ${en.length} تم تفقدهم</p>
- ${open&&pend?`<div class="acts" style="margin-bottom:10px">${rcPresentIn.length?`<button class="s" onclick="run(()=>rcBulk('${s.id}',rcPresentIn))">اللي سجّلوا دخول حاضرين (${rcPresentIn.length})</button>`:''}<button class="o s" onclick="run(()=>rcBulk('${s.id}',rcWait))">كل الباقي حاضرين (${pend})</button></div>`:''}
+ ${open&&pend?`<div class="acts" style="margin-bottom:10px">${rcPresentIn.length?`<button class="s" onclick="run(()=>rcBulk('${s.id}',rcPresentIn))">تعليم من سجّل دخوله حاضراً (${rcPresentIn.length})</button>`:''}<button class="o s" onclick="run(()=>rcBulk('${s.id}',rcWait))">تعليم الباقين حاضرين (${pend})</button></div>`:''}
  ${en.map((e,i)=>`${e.mark&&(!i||!en[i-1].mark)?'<p class="mut" style="margin:14px 0 4px">تم تفقدهم</p>':''}${row(e)}`).join('')}
  ${open?`<br><div class="acts"><button onclick="run(()=>rcQr('${s.id}'))">عرض QR للحضور</button><button class="o" onclick="run(()=>rcClose('${s.id}',${pend}))">إغلاق الجلسة</button></div>`:''}</div>`;
 }
@@ -792,7 +792,7 @@ async function rcBulk(s,ids){
  rcBulk.busy=true;const list=ids.slice();let bad=0;
  try{for(let i=0;i<list.length;i+=6){const r=await Promise.allSettled(list.slice(i,i+6).map(id=>call('mark_rollcall',{_session_id:s,_resident_id:id,_mark:'present'})));bad+=r.filter(x=>x.status==='rejected').length}}
  finally{rcBulk.busy=false}
- toast(bad?`تعذّر تعليم ${bad}، جرّب مرة تانية`:'تم',bad);await rcShow();
+ toast(bad?`تعذّر تعليم ${bad}، أعد المحاولة`:'تم',bad);await rcShow();
 }
 async function rcOpen(){await call('open_rollcall',{_department_id:rcDept,_type:$('#rtype').value});toast('تم فتح الجلسة');await rcShow()}
 async function rcMark(s,r,m){await call('mark_rollcall',{_session_id:s,_resident_id:r,_mark:m});await rcShow()}
@@ -1213,7 +1213,7 @@ async function exportAtt(){
 }
 
 const LOGO='<svg class="logo" viewBox="0 0 512 512" width="36" height="36" role="img" aria-label="ESH"><rect width="512" height="512" rx="112" fill="currentColor"/><g fill="none" style="stroke:var(--on,#fff)" stroke-width="38" transform="translate(-4 0)"><path d="M168 179H91V301H168M91 240H157"/><path d="M297 179H245C213 179 213 240 245 240H267C299 240 299 301 267 301H215"/><path d="M352 160V320M429 160V320M352 240H429"/></g><rect x="166" y="356" width="180" height="24" rx="12" fill="#7fe0d6"/></svg>';
-const authWrap=i=>`<div class="auth"><div class="ab"><svg class="ecg" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120H250l22-70 32 150 30-100 20 20H800"/></svg><div class="abi">${LOGO}<h2>ESH،<br>بدقة تليق بالمشفى.</h2><p>الحضور والتفقد والإجازات والمناوبات في مكان واحد، بصلاحيات دقيقة وسجل تدقيق كامل.</p><ul><li>تفقد لحظي</li><li>مسار اعتماد</li><li>تقارير Excel</li><li>تبديل المناوبات</li></ul></div></div><div class="af">${i}</div></div>`;
+const authWrap=i=>`<div class="auth"><div class="ab"><svg class="ecg" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120H250l22-70 32 150 30-100 20 20H800"/></svg><div class="abi">${LOGO}<h2>ESH<br>مشفى وبنك العيون الجراحي</h2><p>نظام إدارة الأطباء المقيمين: الحضور والتفقد والمناوبات والإجازات في مكان واحد.</p><ul><li>الحضور والتفقد</li><li>برنامج المناوبات</li><li>الإجازات والأذونات</li><li>تبديل المناوبات</li></ul></div></div><div class="af">${i}</div></div>`;
 Object.assign(IC,{sug:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>'});
 const TDESC={today:'حضورك وانصرافك ومناوبات اليوم',prog:'البرنامج الشهري والتبديل',req:'إجازات وأذونات وأرصدتك',shifts:'مناوباتك القادمة',dash:'مؤشرات الحضور والغياب',abs:'الغيابات والمناوبات المكشوفة',cal:'تقويم الإجازات',appr:'طلبات بانتظار قرارك',rc:'جلسات التفقد اللحظي',fix:'طلبات تصحيح الحضور',rep:'تقارير التفقد',exp:'تصدير ملفات Excel',depts:'الأقسام والدوام',users:'المستخدمون والأدوار',sug:'اقتراحاتك وملاحظاتك'};
 const TGROUPS=[['يومي',['today','prog','shifts','req']],['المتابعة',['dash','abs','cal','rc','fix']],['الاعتماد والتقارير',['appr','rep','exp']],['الإدارة',['depts','users']],['أخرى',['sug']]];
