@@ -10,7 +10,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#2d40f0">
+<meta name="theme-color" content="#2d40f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0d1e" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="المقيمين">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -917,6 +921,7 @@ function urCard(){
 async function copyUR(){await navigator.clipboard.writeText((UR.email?UR.email+'\n':'')+UR.password);toast('تم النسخ')}
 async function createUser(){
  const name=$('#an').value.trim();
+ if(name.length<3)throw new Error('اكتب الاسم الكامل');
  const d=await adm({action:'create',full_name:name,employee_no:$('#ae').value,email:$('#am').value,
   department_id:$('#ad').value||null,training_year:$('#ay').value});
  UR={name,email:d.email,password:d.password};go('users');
@@ -1247,11 +1252,11 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',boot):boot()
  const show=(text,btn)=>{
   if(closed)return;document.getElementById('insbar')?.remove();
   const d=document.createElement('div');d.id='insbar';d.setAttribute('role','region');d.setAttribute('aria-label','تثبيت التطبيق');
-  d.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:9999;max-width:460px;margin:auto;background:#0b6e6b;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.6';
+  d.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:9999;max-width:460px;margin:auto;background:var(--teal,#2d40f0);color:var(--on,#fff);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.6';
   const t=document.createElement('span');t.style.flex='1';t.textContent=text;d.append(t);
   const mk=(label,css,f)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='border:0;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer;box-shadow:none;'+css;b.onclick=f;d.append(b);return b};
-  if(btn)mk('تثبيت','background:#fff;color:#0b6e6b;font-weight:700',async()=>{const e=ev;ev=null;close();e.prompt()});
-  mk('✕','background:transparent;color:#fff',()=>{try{localStorage.setItem('rms-install',Date.now())}catch{}close()}).setAttribute('aria-label','إغلاق');
+  if(btn)mk('تثبيت','background:var(--on,#fff);color:var(--teal,#2d40f0);font-weight:700',async()=>{const e=ev;ev=null;close();e.prompt()});
+  mk('✕','background:transparent;color:var(--on,#fff)',()=>{try{localStorage.setItem('rms-install',Date.now())}catch{}close()}).setAttribute('aria-label','إغلاق');
   document.body.append(d);
  };
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show('ثبّت التطبيق على موبايلك',true)});
