@@ -171,6 +171,11 @@ dialog::backdrop{background:rgba(10,43,41,.66)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #pr{display:none}
 @media print{body.pp #app,body.pp #t,body.pp dialog{display:none!important}body.pp{background:#fff!important}body.pp #pr{display:block!important;background:#fff}#pr,#pr *{color:#000!important}#pr h2{margin:0 0 2px;font-size:20px}#pr p{margin:0 0 8px;font-size:12px}#pr table{width:100%;font-size:10.5px;border-collapse:collapse}#pr th,#pr td{border:1px solid #888;padding:3px 6px;white-space:normal;text-align:center}#pr th{background:#e8e8e8!important}#pr tr{break-inside:avoid}#pr thead{display:table-header-group}#pr small{font-size:8.5px}#pr .ft{margin-top:8px;font-size:9px}}
+.rcrow{flex-wrap:nowrap}.rcrow>span:first-child{min-width:0}.rcrow .acts{flex-wrap:nowrap}
+button.rcb{min-width:92px;padding:9px 14px;box-shadow:none}
+button.rcb.yes{background:var(--okl);color:var(--ok)}button.rcb.no{background:var(--bad);color:#fff}button.rcb.oth{background:var(--warnl);color:var(--warn)}
+select.rcmore{width:46px;padding:6px;text-align:center;appearance:none;-webkit-appearance:none;background-image:none}
+.rcfoot{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -750,55 +755,77 @@ async function dec(t,id,d){
 }
 
 /* ---------- التفقد ---------- */
-let rcDept=null;
+/* الكل حاضر افتراضياً: المتفقِّد يضغط على الغائبين فقط ثم يحفظ مرة واحدة */
+let rcDept=null,rcS=null,rcEn=[],rcInfo={},rcSel={},rcSid=null,rcBusy=false;
+const RCT={morning:'صباحي',evening:'مسائي',night:'ليلي',random:'عشوائي'};
 async function vRc(){
  let deps=await getDeps();
  if(!isAdmin()){const ids=roles.filter(r=>['department_head','chief_resident'].includes(r.role)).map(r=>r.department_id);deps=deps.filter(d=>ids.includes(d.id))}
  if(!deps.length)return M('<div class="card">لا توجد أقسام تديرها.</div>');
  rcDept=rcDept&&deps.some(d=>d.id===rcDept)?rcDept:deps[0].id;
- M(`<div class="card"><div class="grid"><div><label>القسم</label><select id="rd" onchange="rcDept=this.value;run(rcShow)">${deps.map(d=>`<option value="${d.id}" ${d.id===rcDept?'selected':''}>${E(d.name_ar)}</option>`).join('')}</select></div>
- <div><label>نوع التفقد</label><select id="rtype"><option value="morning">صباحي</option><option value="evening">مسائي</option><option value="night">ليلي</option><option value="random">عشوائي</option></select></div></div>
- <br><button onclick="run(rcOpen)">فتح جلسة تفقد</button></div><div id="rcbox"></div>`);
+ M(`${deps.length>1?`<div class="card"><label>القسم</label><select onchange="rcDept=this.value;run(rcShow)">${deps.map(d=>`<option value="${d.id}" ${d.id===rcDept?'selected':''}>${E(d.name_ar)}</option>`).join('')}</select></div>`:''}<div id="rcbox"></div>`);
  if(ch)sb.removeChannel(ch);
- ch=sb.channel('rc').on('postgres_changes',{event:'*',schema:'public',table:'rollcall_entries'},()=>{if(tab==='rc')run(rcShow)}).subscribe();
+ ch=sb.channel('rc').on('postgres_changes',{event:'*',schema:'public',table:'rollcall_entries'},()=>{if(tab==='rc'&&!rcBusy)run(rcShow)}).subscribe();
  await rcShow();
 }
-let rcWait=[],rcPresentIn=[];
+const rcName=e=>e.profiles?.profile?.full_name_ar||'—';
+const rcLoad=sid=>q(sb.from('rollcall_entries').select('id,resident_id,mark,profiles:residents(profile:profiles!residents_profile_id_fkey(full_name_ar))').eq('session_id',sid));
+/* الحالة المعروضة: اختيار المتفقِّد، ثم المسجّل سابقاً (مثل QR)، ثم معذور للمجاز، وإلا حاضر */
+const rcMarkOf=e=>rcSel[e.resident_id]||e.mark||(rcInfo[e.resident_id]?.status==='on_leave'?'excused':'present');
 async function rcShow(){
- const s=await q(sb.from('rollcall_sessions').select('*').eq('department_id',rcDept).eq('session_date',today()).order('opened_at',{ascending:false}).limit(1).maybeSingle());
- if(!s)return $('#rcbox').innerHTML='<p class="mut">لا توجد جلسة تفقد اليوم لهذا القسم.</p>';
- const en=await q(sb.from('rollcall_entries').select('id,resident_id,mark,profiles:residents(profile:profiles!residents_profile_id_fkey(full_name_ar))').eq('session_id',s.id));
- const open=s.status!=='closed',pend=en.filter(e=>!e.mark).length;
- /* وقت تسجيل الدخول من الحضور، ليشوفه المتفقِّد قبل ما يعلّم */
- let inAt={};
- if(open&&en.length)try{const a=await q(sb.from('attendance_records').select('resident_id,check_in_at').eq('work_date',s.session_date).in('resident_id',en.map(e=>e.resident_id)));a.forEach(x=>{if(x.check_in_at)inAt[x.resident_id]=x.check_in_at})}catch(e){}
- rcWait=en.filter(e=>!e.mark).map(e=>e.resident_id);rcPresentIn=rcWait.filter(r=>inAt[r]);
- /* غير المتفقَّدين أولاً، والمسجَّلين بأسفل القائمة، وكل مجموعة أبجدياً */
- const nm=e=>e.profiles?.profile?.full_name_ar||'';
- en.sort((a,b)=>!!a.mark-!!b.mark||nm(a).localeCompare(nm(b),'ar'));
- const other=['late','in_surgery','in_consultation','excused'];
- const row=e=>{const a=`'${s.id}','${e.resident_id}'`,o=other.includes(e.mark);
-  return `<div class="row"><span><b>${E(nm(e)||'—')}</b>${inAt[e.resident_id]?`<br><span class="mut">سجّل دخول ${ft(inAt[e.resident_id])}</span>`:''}</span>
-  <span class="chips acts">${['present','absent'].map(k=>`<button class="${e.mark===k?'on':''}" ${open?'':'disabled'} onclick="run(()=>rcMark(${a},'${k}'))">${MK[k]}</button>`).join('')}
-  <select class="rcsel${o?' on':''}" aria-label="حالة أخرى" ${open?'':'disabled'} onchange="if(this.value)run(()=>rcMark(${a},this.value))"><option value="">غير ذلك…</option>${other.map(k=>`<option value="${k}" ${e.mark===k?'selected':''}>${MK[k]}</option>`).join('')}</select></span></div>`};
- $('#rcbox').innerHTML=`<div class="card"><h3>جلسة ${({morning:'صباحية',evening:'مسائية',night:'ليلية',random:'عشوائية'})[s.type]||''} <span class="b ${open?'pending':'approved'}">${open?'مفتوحة':'مغلقة'}</span></h3>
- <p class="mut">${en.length-pend} من ${en.length} تم تفقدهم</p>
- ${open&&pend?`<div class="acts" style="margin-bottom:10px">${rcPresentIn.length?`<button class="s" onclick="run(()=>rcBulk('${s.id}',rcPresentIn))">تعليم من سجّل دخوله حاضراً (${rcPresentIn.length})</button>`:''}<button class="o s" onclick="run(()=>rcBulk('${s.id}',rcWait))">تعليم الباقين حاضرين (${pend})</button></div>`:''}
- ${en.map((e,i)=>`${e.mark&&(!i||!en[i-1].mark)?'<p class="mut" style="margin:14px 0 4px">تم تفقدهم</p>':''}${row(e)}`).join('')}
- ${open?`<br><div class="acts"><button onclick="run(()=>rcQr('${s.id}'))">عرض QR للحضور</button><button class="o" onclick="run(()=>rcClose('${s.id}',${pend}))">إغلاق الجلسة</button></div>`:''}</div>`;
+ const dep=rcDept;
+ const s=await q(sb.from('rollcall_sessions').select('*').eq('department_id',dep).eq('session_date',today()).order('opened_at',{ascending:false}).limit(1).maybeSingle());
+ const en=s?await rcLoad(s.id):[];
+ let info={};
+ if(s&&s.status!=='closed'&&en.length)try{(await q(sb.from('attendance_records').select('resident_id,check_in_at,status').eq('work_date',s.session_date).in('resident_id',en.map(e=>e.resident_id)))).forEach(x=>info[x.resident_id]=x)}catch(e){}
+ if(dep!==rcDept||tab!=='rc')return;
+ if(rcSid!==(s?.id||null)){rcSel={};rcSid=s?.id||null}
+ en.sort((a,b)=>rcName(a).localeCompare(rcName(b),'ar'));
+ rcS=s;rcEn=en;rcInfo=info;rcDraw();
 }
-async function rcBulk(s,ids){
- if(rcBulk.busy||!ids.length||!confirm(`تعليم ${ids.length} مقيم "حاضر"؟`))return;
- rcBulk.busy=true;const list=ids.slice();let bad=0;
- try{for(let i=0;i<list.length;i+=6){const r=await Promise.allSettled(list.slice(i,i+6).map(id=>call('mark_rollcall',{_session_id:s,_resident_id:id,_mark:'present'})));bad+=r.filter(x=>x.status==='rejected').length}}
- finally{rcBulk.busy=false}
- toast(bad?`تعذّر تعليم ${bad}، أعد المحاولة`:'تم',bad);await rcShow();
+function rcStart(){
+ const h=new Date().getHours(),d=h<12?'morning':h<18?'evening':'night';
+ return `<div class="card"><label>نوع التفقد</label><select id="rtype">${Object.entries(RCT).map(([k,l])=>`<option value="${k}" ${k===d?'selected':''}>${l}</option>`).join('')}</select><br><br><button style="width:100%;padding:14px" onclick="run(rcOpen)">ابدأ التفقد</button></div>`;
 }
-async function rcOpen(){await call('open_rollcall',{_department_id:rcDept,_type:$('#rtype').value});toast('تم فتح الجلسة');await rcShow()}
-async function rcMark(s,r,m){await call('mark_rollcall',{_session_id:s,_resident_id:r,_mark:m});await rcShow()}
-async function rcClose(s,pend){
- if(pend&&!confirm(`يوجد ${pend} لم يتم تفقدهم. سيُعلَّمون غائبين عند الإغلاق. متابعة؟`))return;
- await call('close_rollcall',{_session_id:s,_mark_pending_absent:pend>0});toast('تم إغلاق الجلسة');await rcShow();
+function rcDraw(){
+ const box=$('#rcbox');if(!box)return;
+ const s=rcS;
+ if(!s){box.innerHTML=rcStart();return}
+ if(s.status==='closed'){
+  const out=rcEn.filter(e=>e.mark!=='present');
+  box.innerHTML=`<div class="card"><h3>تم حفظ التفقد ال${RCT[s.type]||''} ✓</h3><p>الحاضرون: <b>${rcEn.length-out.length}</b> من ${rcEn.length}</p>
+   ${out.map(e=>`<div class="row"><b>${E(rcName(e))}</b><span class="b ${e.mark}">${MK[e.mark]||'—'}</span></div>`).join('')}</div>${rcStart()}`;return}
+ const n=k=>rcEn.filter(e=>rcMarkOf(e)===k).length,abs=n('absent'),pres=n('present'),rest=rcEn.length-abs-pres;
+ box.innerHTML=`<div class="card"><h3>التفقد ال${RCT[s.type]||''}</h3>
+  <p class="mut">الجميع حاضرون. اضغط على «حاضر» بجانب الغائب فقط، ثم احفظ.</p>
+  ${rcEn.map(e=>{const m=rcMarkOf(e),i=rcInfo[e.resident_id],id=`'${e.resident_id}'`;
+   return `<div class="row rcrow"><span><b>${E(rcName(e))}</b>${i?.check_in_at?`<br><span class="mut">سجّل دخوله ${ft(i.check_in_at)}</span>`:''}</span>
+   <span class="acts"><button class="rcb ${m==='absent'?'no':m==='present'?'yes':'oth'}" onclick="rcTap(${id})">${MK[m]}</button>
+   <select class="rcmore" aria-label="حالة أخرى" onchange="rcPick(${id},this.value)"><option value="">⋯</option>${Object.entries(MK).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></span></div>`}).join('')}
+  <div class="rcfoot"><p><b>حاضر ${pres}</b> · غائب ${abs}${rest?' · حالات أخرى '+rest:''}</p>
+   <button style="width:100%;padding:14px" ${rcBusy?'disabled':''} onclick="run(rcSave)">${rcBusy?'جاري الحفظ…':'حفظ التفقد'}</button>
+   <p style="text-align:center;margin:10px 0 0"><button class="o s" onclick="run(()=>rcQr('${s.id}'))">عرض رمز QR</button></p></div></div>`;
+}
+function rcTap(r){const e=rcEn.find(x=>x.resident_id===r);rcSel[r]=rcMarkOf(e)==='present'?'absent':'present';rcDraw()}
+function rcPick(r,m){if(m){rcSel[r]=m;rcDraw()}}
+async function rcOpen(){await call('open_rollcall',{_department_id:rcDept,_type:$('#rtype').value});await rcShow()}
+async function rcSave(){
+ if(rcBusy)return;
+ const s=rcS,names=rcEn.filter(e=>rcMarkOf(e)==='absent').map(rcName);
+ if(!confirm((names.length?`الغائبون (${names.length}):\n${names.join('\n')}`:'لا يوجد غائبون.')+'\n\nحفظ التفقد وإغلاقه؟'))return;
+ rcBusy=true;rcDraw();
+ try{
+  /* إعادة القراءة حتى لا نمحو من سجّل بالرمز أثناء التفقد */
+  rcEn=(await rcLoad(s.id)).sort((a,b)=>rcName(a).localeCompare(rcName(b),'ar'));
+  const todo=rcEn.filter(e=>e.mark!==rcMarkOf(e));
+  for(let i=0;i<todo.length;i+=6){
+   const r=await Promise.allSettled(todo.slice(i,i+6).map(e=>call('mark_rollcall',{_session_id:s.id,_resident_id:e.resident_id,_mark:rcMarkOf(e)})));
+   if(r.some(x=>x.status==='rejected'))throw new Error('تعذّر حفظ بعض الأسماء. تحقق من الإنترنت ثم اضغط حفظ مرة أخرى');
+  }
+  await call('close_rollcall',{_session_id:s.id,_mark_pending_absent:false});
+  rcSel={};toast('تم حفظ التفقد');
+ }finally{rcBusy=false;rcDraw()}
+ await rcShow();
 }
 /* ---------- إدارة الأقسام ---------- */
 const WD=[['0,1,2,3,4','الأحد–الخميس'],['0,1,2,3,4,5,6','كل الأيام'],['1,2,3,4,5','الاثنين–الجمعة'],['0,1,2,3,4,6','عدا الجمعة']];
