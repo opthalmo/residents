@@ -213,7 +213,7 @@ const M=h=>$('#main').innerHTML=h;
 const PRESET={url:'https://qyvqxeaidiqwhzfpafnx.supabase.co',key:'sb_publishable_7212AH9Oc8V8rMopvFpvWA_A96lJFdD'};
 const cfg=()=>PRESET.url&&PRESET.key?PRESET:JSON.parse(localStorage.getItem('rms')||'null');
 
-const IC={gen:'<path d="M12 3l2 5.5L20 11l-6 2.5L12 19l-2-5.5L4 11l6-2.5z"/><path d="M19 17v4M17 19h4"/>',imp:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',exp:'<path d="M12 3v12M7 11l5 5 5-5M4 20h16"/>',today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',req:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',shifts:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',appr:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',rc:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h6"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',depts:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M8 8h2M8 12h2M8 16h2M3 21h18"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',prog:'<path d="M3 5h18v14H3zM3 10h18M9 5v14M15 5v14"/>',abs:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 8h5"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',fix:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h2M12 14h2M16 14h.01M8 17.5h2"/>'};
+const IC={gen:'<path d="M12 3l2 5.5L20 11l-6 2.5L12 19l-2-5.5L4 11l6-2.5z"/><path d="M19 17v4M17 19h4"/>',imp:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',exp:'<path d="M12 3v12M7 11l5 5 5-5M4 20h16"/>',today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',req:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',shifts:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',appr:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',rc:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h6"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',depts:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M8 8h2M8 12h2M8 16h2M3 21h18"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',prog:'<path d="M3 5h18v14H3zM3 10h18M9 5v14M15 5v14"/>',abs:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 8h5"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',fix:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h2M12 14h2M16 14h.01M8 17.5h2"/>',ann:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||(k==='sug'?'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>':'')}</svg>`;
 function setup(){
  $('#app').innerHTML=authWrap(`<div class="form"><h3>ربط المشروع</h3><p class="sub">أدخل بيانات مشروعك على Supabase (Settings ← API). استخدم مفتاح <b>anon public</b> فقط، ولا تلصق service_role أبداً.</p>
@@ -308,6 +308,64 @@ async function sgSend(){
 async function sgDone(id){await q(sb.from('suggestions').update({status:'done'}).eq('id',id));await vSug()}
 const noRes=()=>M('<div class="card empty">حسابك غير مسجل كمقيم، لذلك لا تتوفر هذه الشاشة. أضف سجلاً لك في جدول residents.</div>');
 
+/* ---------- إعلانات القسم ---------- */
+let annEdit=null,annAll=false,annDel=null;
+const canAnn=()=>canRc();
+async function annDeps(){
+ let d=await getDeps();
+ if(!isAdmin()){const ids=roles.filter(r=>['department_head','chief_resident','program_director'].includes(r.role)).map(r=>r.department_id);if(!ids.includes(null))d=d.filter(x=>ids.includes(x.id))}
+ return isAdmin()?[{id:'',name_ar:'كل الأقسام'},...d]:d;
+}
+const annBadges=a=>(a.priority==='urgent'?'<span class="b absent">عاجل</span> ':'')+(a.pinned?'<span class="b pending">مثبّت</span> ':'')+(a.expired?'<span class="b">منتهي</span> ':'');
+async function annHome(){
+ try{
+  const r=await call('announcements_list',{_include_expired:false});
+  if(!r.length)return {top:'',bottom:''};
+  const urgent=r.some(a=>a.priority==='urgent');
+  const card=`<div class="card"><h3>إعلانات القسم</h3>${r.slice(0,3).map(a=>`<div style="border-bottom:1px solid var(--line);padding:10px 0;cursor:pointer" onclick="go('ann')"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${annBadges(a)}<b style="overflow-wrap:anywhere">${E(a.title)}</b></div><p class="mut" style="margin:4px 0 0;overflow-wrap:anywhere">${E(a.body.length>140?a.body.slice(0,140)+'…':a.body)}</p></div>`).join('')}<button class="o s" style="margin-top:10px" onclick="go('ann')">${r.length>3?'عرض كل الإعلانات ('+r.length+')':'فتح الإعلانات'}</button></div>`;
+  return urgent?{top:card,bottom:''}:{top:'',bottom:card};
+ }catch(e){return {top:'',bottom:''}}
+}
+const annItem=(a,mg)=>`<div style="border-bottom:1px solid var(--line);padding:12px 0">
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${annBadges(a)}<b style="overflow-wrap:anywhere">${E(a.title)}</b></div>
+ <p style="margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere">${E(a.body)}</p>
+ <span class="mut">${E(a.author_name||'—')} · ${fd(a.created_at)} · ${E(a.department_name)}${a.expires_at?' · ينتهي '+fd(a.expires_at):''}</span>
+ ${mg&&a.can_edit?`<div class="acts" style="margin-top:8px"><button class="o s" onclick="annEditOpen('${a.id}')">تعديل</button><button class="o s" onclick="run(()=>annPin('${a.id}',${!a.pinned}))">${a.pinned?'إلغاء التثبيت':'تثبيت'}</button><button class="d s" id="ad_${a.id}" onclick="run(()=>annRemove('${a.id}'))">حذف</button></div>`:''}</div>`;
+async function vAnn(){
+ const mg=canAnn();
+ const [rows,deps]=await Promise.all([call('announcements_list',{_include_expired:mg&&annAll}),mg?annDeps():[]]);
+ if(tab!=='ann')return;
+ const e=annEdit?rows.find(x=>x.id===annEdit):null;
+ if(annEdit&&!e)annEdit=null;
+ const sel=e?(e.department_id||''):(isAdmin()?'':(deps[0]?.id||''));
+ const form=mg?`<div class="card" id="annform"><h3>${e?'تعديل الإعلان':'إعلان جديد'}</h3>
+  <div class="g3"><div><label>الموجّه إلى</label><select id="ann_d">${deps.map(d=>`<option value="${d.id}" ${d.id===sel?'selected':''}>${E(d.name_ar)}</option>`).join('')}</select></div>
+  <div><label>الأهمية</label><select id="ann_p"><option value="normal">عادي</option><option value="urgent" ${e&&e.priority==='urgent'?'selected':''}>عاجل</option></select></div>
+  <div><label>ينتهي بتاريخ (اختياري)</label><input id="ann_x" type="date" value="${e&&e.expires_at?new Date(e.expires_at).toLocaleDateString('sv'):''}"></div></div><br>
+  <label>العنوان</label><input id="ann_t" maxlength="150" value="${e?E(e.title):''}"><br><br>
+  <label>النص</label><textarea id="ann_b" rows="5" maxlength="4000">${e?E(e.body):''}</textarea>
+  <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="ann_pin" style="width:auto;min-height:0" ${e&&e.pinned?'checked':''}>تثبيت بأعلى القائمة</label>
+  <div class="acts"><button onclick="run(annSave)">${e?'حفظ التعديل':'نشر الإعلان'}</button>${e?'<button class="o" onclick="annEdit=null;go(\'ann\')">إلغاء</button>':''}</div>
+  ${e?'':'<p class="mut">بيوصل إشعار لكل مقيمي القسم عند النشر.</p>'}</div>`:'';
+ M(form+`<div class="card"><h3>الإعلانات</h3>${mg?`<label style="display:flex;gap:8px;align-items:center;margin:0 0 6px"><input type="checkbox" style="width:auto;min-height:0" ${annAll?'checked':''} onchange="annAll=this.checked;go('ann')">عرض المنتهية</label>`:''}${rows.map(a=>annItem(a,mg)).join('')||'<p class="mut">لا توجد إعلانات حالياً.</p>'}</div>`);
+ if(e)$('#annform')?.scrollIntoView({block:'start'});
+}
+async function annSave(){
+ const t=$('#ann_t').value.trim(),b=$('#ann_b').value.trim(),x=$('#ann_x').value;
+ if(t.length<3)throw new Error('اكتب عنواناً للإعلان');
+ if(!b)throw new Error('اكتب نص الإعلان');
+ await call('announcement_save',{_id:annEdit,_department_id:$('#ann_d').value||null,_title:t,_body:b,_priority:$('#ann_p').value,_pinned:$('#ann_pin').checked,_expires_at:x?new Date(x+'T23:59:59').toISOString():null});
+ toast(annEdit?'تم حفظ التعديل':'تم نشر الإعلان');annEdit=null;go('ann');
+}
+function annEditOpen(id){annEdit=id;go('ann')}
+async function annPin(id,v){await call('announcement_pin',{_id:id,_pinned:v});go('ann')}
+/* حذف بضغطتين (بدون confirm لأنه ممكن يتمنع بمتصفحات الموبايل) */
+async function annRemove(id){
+ const b=$('#ad_'+id);
+ if(annDel!==id){annDel=id;if(b)b.textContent='اضغط مرة ثانية للحذف';setTimeout(()=>{if(annDel===id){annDel=null;const x=$('#ad_'+id);if(x)x.textContent='حذف'}},4000);return}
+ annDel=null;await call('announcement_delete',{_id:id});toast('تم حذف الإعلان');go('ann');
+}
+
 /* ---------- اليوم ---------- */
 /* الموقع: ما منستنى أكتر من 6 ثواني حتى لو المستخدم ما رد على طلب الإذن */
 const pos=()=>new Promise(r=>{if(!navigator.geolocation)return r(null);const t=setTimeout(()=>r(null),6000),end=v=>{clearTimeout(t);r(v)};
@@ -315,9 +373,9 @@ const pos=()=>new Promise(r=>{if(!navigator.geolocation)return r(null);const t=s
 let _deps=null,_depsT=0;
 const getDeps=async()=>{if(!_deps||Date.now()-_depsT>3e5){_deps=await q(sb.from('departments').select('id,name_ar').eq('is_active',true).order('name_ar'));_depsT=Date.now()}return _deps.slice()};
 async function vToday(){
- const abP=canAbs()?absToday():Promise.resolve('');
- if(!res){const ab=await abP;return ab?M(ab):noRes()}
- const [ab,d,cr]=await Promise.all([abP,q(sb.from('attendance_records').select('*').eq('resident_id',res.id).order('work_date',{ascending:false}).limit(7)),Promise.resolve(call('corrections_list',{_only_pending:false})).catch(()=>null)]);
+ const abP=canAbs()?absToday():Promise.resolve(''),anP=annHome();
+ if(!res){const [ab,an]=await Promise.all([abP,anP]),h=an.top+ab+an.bottom;return h?M(h):noRes()}
+ const [ab,an,d,cr]=await Promise.all([abP,anP,q(sb.from('attendance_records').select('*').eq('resident_id',res.id).order('work_date',{ascending:false}).limit(7)),Promise.resolve(call('corrections_list',{_only_pending:false})).catch(()=>null)]);
  vtRows=d;
  const t=d.find(r=>r.work_date===today());
  /* مناوبة ليلية: سجل بدأ قبل اليوم (خلال 36 ساعة) ولسا بلا انصراف */
@@ -328,11 +386,11 @@ async function vToday(){
  const note=[inn?'الدخول '+ft(inn):'',out?'الانصراف '+ft(out):'',t?.late_minutes?'تأخير '+t.late_minutes+' دقيقة':'',!inn&&t?.status==='on_shift'?'لديك مناوبة اليوم':'',!inn&&t?.status==='absent'?'مسجّل غياب، ويمكنك تسجيل حضورك':''].filter(Boolean).join(' · ');
  const bIn=c=>`<button class="${c}" onclick="att(this,checkIn)">تسجيل الحضور</button>`,bOut=c=>`<button class="${c}" onclick="att(this,checkOut)">تسجيل الانصراف</button>`;
  const btns=open?bOut('')+(canIn?bIn('o'):''):canIn?bIn(''):inn&&!out?bOut(''):'';
- M(ab+`<div class="card hero"><h3>حالتي اليوم</h3>
+ M(an.top+ab+`<div class="card hero"><h3>حالتي اليوم</h3>
   <div class="big">${msg}</div>
   <p class="mut">${note}</p>
   ${open?`<p><span class="b pending">دوام مفتوح من ${fd(open.work_date)} · الدخول ${ft(open.check_in_at)}</span></p>`:''}
-  <div class="acts">${btns}</div></div>
+  <div class="acts">${btns}</div></div>${an.bottom}
   <div class="card"><h3>آخر 7 أيام</h3>${d.map(r=>`<div class="row"><span>${fd(r.work_date)}</span>
   <span class="mut">${ft(r.check_in_at)} ${r.check_out_at?'← '+ft(r.check_out_at):''}</span>
   <span class="acts"><span class="b ${r.status}">${ST[r.status]||r.status}</span>${cr===null?'':`<button class="o s" onclick="corrOpen('${r.id}')">تصحيح</button>`}</span></div>`).join('')||'<p class="mut">لا توجد سجلات</p>'}</div><div id="corrbox"></div>${corrCard((cr||[]).filter(c=>c.mine))}`);
@@ -583,6 +641,7 @@ function bellToggle(){
 }
 function bellDest(n){
  const t=(n.type||'')+' '+(n.entity_type||'');
+ if(/announcement/.test(t))return 'ann';
  if(/swap_pending/.test(t))return TABS.some(x=>x[0]==='appr')?'appr':'shifts';
  if(/swap/.test(t))return 'shifts';
  if(/correction/.test(t))return canRc()?'fix':'today';
@@ -1619,7 +1678,7 @@ const LOGO='<svg class="logo" viewBox="0 0 512 512" width="36" height="36" role=
 const authWrap=i=>`<div class="auth"><div class="ab"><svg class="ecg" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120H250l22-70 32 150 30-100 20 20H800"/></svg><div class="abi">${LOGO}<h2>ESH<br>مشفى وبنك العيون الجراحي</h2><p>نظام إدارة الأطباء المقيمين: الحضور والتفقد والمناوبات والإجازات في مكان واحد.</p><ul><li>الحضور والتفقد</li><li>برنامج المناوبات</li><li>الإجازات والأذونات</li><li>تبديل المناوبات</li></ul></div></div><div class="af">${i}</div></div>`;
 Object.assign(IC,{sug:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>'});
 const TDESC={today:'حضورك وانصرافك ومناوبات اليوم',prog:'البرنامج الشهري والتبديل',req:'إجازات وأذونات وأرصدتك',shifts:'مناوباتك القادمة',dash:'مؤشرات الحضور والغياب',abs:'الغيابات والمناوبات المكشوفة',cal:'تقويم الإجازات',appr:'طلبات بانتظار قرارك',rc:'جلسات التفقد اللحظي',fix:'طلبات تصحيح الحضور',rep:'تقارير التفقد',exp:'تصدير ملفات Excel',depts:'الأقسام والدوام',users:'المستخدمون والأدوار',sug:'اقتراحاتك وملاحظاتك'};
-const TGROUPS=[['المناوبات والإجازات',['today','prog','shifts','req','cal']],['المتابعة',['rc','abs','fix','dash']],['الإدارة',['appr','gen','imp','rep','exp','users','depts']],['أخرى',['sug']]];
+const TGROUPS=[['المناوبات والإجازات',['today','ann','prog','shifts','req','cal']],['المتابعة',['rc','abs','fix','dash']],['الإدارة',['appr','gen','imp','rep','exp','users','depts']],['أخرى',['sug']]];
 /* ---------- تثبيت التطبيق ---------- */
 let insEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();insEv=e});
@@ -1653,7 +1712,7 @@ function dockRender(){
  const m=$('#mega');if(m)m.innerHTML=`<div class="mpanel">${groups}</div>`;
 }
 function shell(){
- const T=[['today','اليوم'],['prog','البرنامج'],['req','الإجازات والأذونات'],['shifts','مناوباتي']];
+ const T=[['today','اليوم'],['ann','الإعلانات'],['prog','البرنامج'],['req','الإجازات والأذونات'],['shifts','مناوباتي']];
  if(canAbs())T.splice(1,0,['dash','المؤشرات']);
  if(canAppr()||swapAppr)T.push(['appr','الموافقات']);
  if(canAbs())T.push(['abs','الغيابات'],['cal','تقويم الإجازات']);
@@ -1685,7 +1744,7 @@ function go(t){
  $('#ttl').textContent=(TABS.find(x=>x[0]===t)||[])[1]||'';
  M('<div class="sk"></div><div class="sk" style="height:150px"></div><div class="sk"></div>');
  window.scrollTo({top:0});
- run(async()=>{try{await ({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,imp:vImp,gen:vGen,rep:vRep,exp:vExp,sug:vSug})[t]()}catch(e){if(tab===t)M(`<div class="card empty">تعذّر تحميل الصفحة.<br><br><button onclick="go('${t}')">إعادة المحاولة</button></div>`);throw e}});
+ run(async()=>{try{await ({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,imp:vImp,gen:vGen,rep:vRep,exp:vExp,sug:vSug,ann:vAnn})[t]()}catch(e){if(tab===t)M(`<div class="card empty">تعذّر تحميل الصفحة.<br><br><button onclick="go('${t}')">إعادة المحاولة</button></div>`);throw e}});
 }
 
 /* ---------- تصدير البرنامج PDF (طباعة المتصفح: اختر "حفظ كـ PDF") ---------- */
