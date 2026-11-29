@@ -161,7 +161,7 @@ dialog::backdrop{background:rgba(10,43,41,.66)}
 @media(max-width:900px){
 .dock{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;margin:0;justify-content:space-between;padding:6px;border-radius:28px;background:color-mix(in srgb,var(--sf) 97%,transparent);box-shadow:0 20px 50px -14px rgba(10,43,41,.4);z-index:40}
 .dock button{flex-direction:column;gap:3px;padding:9px 4px;font-size:10.5px;flex:1;min-width:0;border-radius:22px}
-.dock .more{display:flex}
+.dock .more{display:flex}.gridbtn{display:none}.tiles{grid-template-columns:repeat(3,1fr);gap:8px}.tile{flex-direction:column;gap:6px;text-align:center;padding:12px 4px}.tile b{font-size:12px;line-height:1.5}.mega{padding-bottom:110px}
 .brand b{display:none}.tools{margin-inline-start:auto}
 .qs span{display:none}.qs{padding:10px 12px}
 .content{padding-bottom:124px}#t{bottom:108px}
@@ -1309,20 +1309,41 @@ const LOGO='<svg class="logo" viewBox="0 0 512 512" width="36" height="36" role=
 const authWrap=i=>`<div class="auth"><div class="ab"><svg class="ecg" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120H250l22-70 32 150 30-100 20 20H800"/></svg><div class="abi">${LOGO}<h2>ESH<br>مشفى وبنك العيون الجراحي</h2><p>نظام إدارة الأطباء المقيمين: الحضور والتفقد والمناوبات والإجازات في مكان واحد.</p><ul><li>الحضور والتفقد</li><li>برنامج المناوبات</li><li>الإجازات والأذونات</li><li>تبديل المناوبات</li></ul></div></div><div class="af">${i}</div></div>`;
 Object.assign(IC,{sug:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>'});
 const TDESC={today:'حضورك وانصرافك ومناوبات اليوم',prog:'البرنامج الشهري والتبديل',req:'إجازات وأذونات وأرصدتك',shifts:'مناوباتك القادمة',dash:'مؤشرات الحضور والغياب',abs:'الغيابات والمناوبات المكشوفة',cal:'تقويم الإجازات',appr:'طلبات بانتظار قرارك',rc:'جلسات التفقد اللحظي',fix:'طلبات تصحيح الحضور',rep:'تقارير التفقد',exp:'تصدير ملفات Excel',depts:'الأقسام والدوام',users:'المستخدمون والأدوار',sug:'اقتراحاتك وملاحظاتك'};
-const TGROUPS=[['يومي',['today','prog','shifts','req']],['المتابعة',['dash','abs','cal','rc','fix']],['الاعتماد والتقارير',['appr','rep','exp']],['الإدارة',['depts','users']],['أخرى',['sug']]];
+const TGROUPS=[['المناوبات والإجازات',['today','prog','shifts','req','cal']],['المتابعة',['rc','abs','fix','dash']],['الإدارة',['appr','rep','exp','users','depts']],['أخرى',['sug']]];
+/* ---------- تثبيت التطبيق ---------- */
+let insEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();insEv=e});
+addEventListener('appinstalled',()=>{insEv=null;toast('تم تثبيت التطبيق')});
+const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function installApp(){
+ closePop();
+ if(insEv){const e=insEv;insEv=null;try{await e.prompt();return}catch(x){}}
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+ const steps=ios?['افتح الموقع في متصفح Safari','اضغط زر المشاركة (مربع يخرج منه سهم)','اختر «إضافة إلى الشاشة الرئيسية»','اضغط «إضافة»']
+  :android?['افتح الموقع في متصفح Chrome','اضغط ⋮ أعلى المتصفح','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»','اضغط «تثبيت»']
+  :['افتح الموقع في Chrome أو Edge','اضغط رمز التثبيت في شريط العنوان، أو افتح قائمة المتصفح','اختر «تثبيت التطبيق»'];
+ dlg('insdlg',`<h3>تثبيت التطبيق</h3><ol style="text-align:start;line-height:2.2;padding-inline-start:20px">${steps.map(x=>`<li>${x}</li>`).join('')}</ol><button class="o" onclick="$('#insdlg').close()">إغلاق</button>`);
+}
 function closePop(){['mega','umenu'].forEach(i=>{const e=$('#'+i);if(e)e.hidden=true});document.body.classList.remove('noscroll')}
 function menuToggle(){const m=$('#mega'),open=m.hidden;closePop();m.hidden=!open;document.body.classList.toggle('noscroll',open)}
 function userToggle(){const m=$('#umenu'),open=m.hidden;closePop();m.hidden=!open}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 document.addEventListener('click',e=>{const u=$('#umenu');if(u&&!u.hidden&&!e.target.closest('#umenu,.usr'))u.hidden=true});
+const DSHORT={req:'الإجازات',shifts:'مناوباتي'};
 function dockRender(){
- const keys=TABS.map(x=>x[0]),pref=['today','prog','req','appr','rc','dash','shifts'].filter(k=>keys.includes(k)).slice(0,4);
- if(!pref.includes(tab)&&keys.includes(tab))pref.push(tab);
- $('#nav').innerHTML=pref.map(k=>`<button class="${k===tab?'on':''}" onclick="go('${k}')" ${k===tab?'aria-current="page"':''}>${ico(k)}<span>${E((TABS.find(x=>x[0]===k)||[])[1])}</span></button>`).join('')+`<button class="more" onclick="menuToggle()" aria-label="القائمة الكاملة">${ico('grid')}<span>المزيد</span></button>`;
- const m=$('#mega');if(m)m.innerHTML=`<div class="mpanel">${TGROUPS.map(([g,ks])=>{const L=ks.filter(k=>keys.includes(k));return L.length?`<div class="mg"><h4>${g}</h4><div class="tiles">${L.map(k=>`<button class="tile ${k===tab?'on':''}" onclick="go('${k}')"><i>${ico(k)}</i><span><b>${E(TABS.find(x=>x[0]===k)[1])}</b><small>${TDESC[k]||''}</small></span></button>`).join('')}</div></div>`:''}).join('')}</div>`;
+ const keys=TABS.map(x=>x[0]),name=k=>(TABS.find(x=>x[0]===k)||[])[1];
+ /* أربعة أزرار ثابتة حسب الدور، والباقي في «المزيد» */
+ const pref=(canRc()?['today','prog','rc','appr','req','shifts']:['today','prog','req','shifts','appr']).filter(k=>keys.includes(k)).slice(0,4);
+ $('#nav').innerHTML=pref.map(k=>`<button class="${k===tab?'on':''}" onclick="go('${k}')" ${k===tab?'aria-current="page"':''}>${ico(k)}<span>${E(DSHORT[k]||name(k))}</span></button>`).join('')+`<button class="more${pref.includes(tab)?'':' on'}" onclick="menuToggle()" aria-label="القائمة الكاملة">${ico('grid')}<span>المزيد</span></button>`;
+ const tile=(on,act,ic,label)=>`<button class="tile ${on?'on':''}" onclick="${act}"><i>${ico(ic)}</i><b>${E(label)}</b></button>`;
+ const groups=TGROUPS.map(([g,ks])=>{/* ما بالشريط ما منكرره بالقائمة */
+  const L=ks.filter(k=>keys.includes(k)&&!pref.includes(k)).map(k=>tile(k===tab,`go('${k}')`,k,name(k)));
+  if(g==='أخرى'&&!isInstalled())L.push(tile(false,'installApp()','exp','تثبيت التطبيق'));
+  return L.length?`<div class="mg"><h4>${g}</h4><div class="tiles">${L.join('')}</div></div>`:''}).join('');
+ const m=$('#mega');if(m)m.innerHTML=`<div class="mpanel">${groups}</div>`;
 }
 function shell(){
- const T=[['today','اليوم'],['prog','البرنامج'],['req','إجازات وأذونات'],['shifts','مناوباتي']];
+ const T=[['today','اليوم'],['prog','البرنامج'],['req','الإجازات والأذونات'],['shifts','مناوباتي']];
  if(canAbs())T.splice(1,0,['dash','المؤشرات']);
  if(canAppr()||swapAppr)T.push(['appr','الموافقات']);
  if(canAbs())T.push(['abs','الغيابات'],['cal','تقويم الإجازات']);
@@ -1336,11 +1357,11 @@ function shell(){
  $('#app').innerHTML=`<header class="bar"><div class="brand">${LOGO}</div><nav id="nav" class="dock" aria-label="التنقل الرئيسي"></nav>
  <div class="tools">${res?`<button class="s qs" id="qs" onclick="run(qrScan)">${ico('qr')}<span>مسح QR للحضور</span></button>`:''}
  <button class="ic" id="bell" onclick="bellToggle()" aria-label="الإشعارات">${ico('bell')}<span id="bellc" style="display:none;position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center;padding:0 4px"></span></button>
- <button class="ic" onclick="menuToggle()" aria-label="القائمة الكاملة">${ico('grid')}</button>
+ <button class="ic gridbtn" onclick="menuToggle()" aria-label="القائمة الكاملة">${ico('grid')}</button>
  <button class="usr" onclick="userToggle()" aria-label="حسابي"><span class="av">${E([...uname.trim()][0]||'؟')}</span></button></div></header>
  <div id="mega" class="mega" hidden onclick="if(event.target===this)closePop()"></div>
  <div id="umenu" class="umenu" hidden><div class="who"><span class="av">${E([...uname.trim()][0]||'؟')}</span><div><b>${E(uname)}</b><small>${RN[top]||'مقيم'}</small></div></div>
-  <button class="o s" onclick="closePop();run(chPw)">تغيير كلمة المرور</button><button class="d s" onclick="run(logout)">تسجيل الخروج</button></div>
+  <button class="o s" onclick="closePop();run(chPw)">تغيير كلمة المرور</button>${isInstalled()?'':'<button class="o s" onclick="run(installApp)">تثبيت التطبيق</button>'}<button class="d s" onclick="run(logout)">تسجيل الخروج</button></div>
  <div id="bellp" class="card" style="display:none;position:fixed;top:72px;inset-inline-end:16px;width:min(380px,92vw);max-height:70vh;overflow:auto;z-index:60;box-shadow:0 24px 60px -18px rgba(10,43,41,.45)"></div>
  <div class="content"><div class="top"><div><h1 id="ttl"></h1><span class="mut" id="dt"></span></div></div><main id="main"></main></div>`;
  $('#dt').textContent=new Date().toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
