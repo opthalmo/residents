@@ -12,10 +12,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#2d40f0">
 <meta name="apple-mobile-web-app-title" content="المقيمين">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400..700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400..700&display=swap"></noscript>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#f3f4f9;--sf:#fff;--fill:#eceef7;--ink:#0e1330;--mut:#666c88;--line:#e3e5f0;--teal:#2d40f0;--teal2:#1c2bc4;--tl:#e8ebff;--on:#fff;--acc:#ff6b3d;--hero:#0e1330;--bad:#d62f3f;--badl:#fde7e9;--ok:#138a52;--okl:#dff5e9;--warn:#a85a00;--warnl:#fdf0d5;--r:20px;--bar:66px}
 @media(prefers-color-scheme:dark){:root{--bg:#0a0d1e;--sf:#12162d;--fill:#1a1f3c;--ink:#eceeff;--mut:#8f96ba;--line:#242a4c;--teal:#8493ff;--teal2:#a9b4ff;--tl:#1c2255;--on:#0a0d1e;--acc:#ff8a5e;--hero:#1b2255;--bad:#ff7b88;--badl:#3b1b22;--ok:#5fe0a1;--okl:#123a29;--warn:#f4c15d;--warnl:#3a2d10}}
@@ -27,7 +28,7 @@ body.noscroll{overflow:hidden}
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 /* ---- الشريط العلوي والتنقل ---- */
 .bar{position:sticky;top:0;z-index:30;height:var(--bar);display:flex;align-items:center;gap:14px;padding:0 clamp(14px,3vw,32px);border-bottom:1px solid var(--line)}
-.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.5) blur(18px);-webkit-backdrop-filter:saturate(1.5) blur(18px)}
+.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 96%,transparent)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.3px;white-space:nowrap}
 .brand svg{width:36px;height:36px;color:var(--teal)}
 .dock{display:flex;gap:2px;margin-inline:auto;padding:4px;background:var(--sf);border:1px solid var(--line);border-radius:999px}
@@ -44,7 +45,7 @@ body.noscroll{overflow:hidden}
 .av{width:42px;height:42px;border-radius:50%;background:var(--teal);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:16px}
 .qs{display:flex;align-items:center;gap:8px;padding:9px 16px}
 .qs svg{width:18px;height:18px}
-.mega{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--ink) 40%,transparent);backdrop-filter:blur(8px);padding:calc(var(--bar) + 10px) clamp(12px,4vw,48px) 28px;overflow:auto;animation:fade .2s}
+.mega{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--ink) 55%,transparent);padding:calc(var(--bar) + 10px) clamp(12px,4vw,48px) 28px;overflow:auto;animation:fade .2s}
 .mega[hidden],.umenu[hidden]{display:none}
 .mpanel{max-width:980px;margin:0 auto;background:var(--sf);border:1px solid var(--line);border-radius:30px;padding:30px;box-shadow:0 40px 90px -24px rgba(14,19,48,.5);animation:drop .3s cubic-bezier(.2,.8,.2,1)}
 .mg{margin-bottom:22px}.mg:last-child{margin:0}
@@ -128,7 +129,7 @@ tr:hover td{background:var(--bg)}
 .ex{display:flex;flex-direction:column;gap:6px}.ex p{flex:1;margin:0 0 12px}
 .exi{width:50px;height:50px;border-radius:16px;background:var(--tl);color:var(--teal);display:grid;place-items:center;margin-bottom:6px}.exi svg{width:24px;height:24px}
 dialog{border:0;border-radius:26px;padding:22px;background:var(--sf);color:var(--ink);max-width:min(92vw,480px)}
-dialog::backdrop{background:rgba(14,19,48,.6);backdrop-filter:blur(6px)}
+dialog::backdrop{background:rgba(14,19,48,.66)}
 #t{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;max-width:92%;z-index:90;display:none;animation:up .28s;font-weight:500;box-shadow:0 18px 40px -12px rgba(14,19,48,.5)}
 #t.bad{background:var(--bad);color:#fff}
 /* ---- الدخول ---- */
@@ -151,7 +152,7 @@ dialog::backdrop{background:rgba(14,19,48,.6);backdrop-filter:blur(6px)}
 #main>*{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
 #main>*:nth-child(2){animation-delay:.05s}#main>*:nth-child(3){animation-delay:.1s}#main>*:nth-child(n+4){animation-delay:.15s}
 @media(max-width:900px){
-.dock{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;margin:0;justify-content:space-between;padding:6px;border-radius:28px;background:color-mix(in srgb,var(--sf) 90%,transparent);backdrop-filter:blur(18px);box-shadow:0 20px 50px -14px rgba(14,19,48,.4);z-index:40}
+.dock{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;margin:0;justify-content:space-between;padding:6px;border-radius:28px;background:color-mix(in srgb,var(--sf) 97%,transparent);box-shadow:0 20px 50px -14px rgba(14,19,48,.4);z-index:40}
 .dock button{flex-direction:column;gap:3px;padding:9px 4px;font-size:10.5px;flex:1;min-width:0;border-radius:22px}
 .dock .more{display:flex}
 .brand b{display:none}.tools{margin-inline-start:auto}
@@ -166,10 +167,13 @@ dialog::backdrop{background:rgba(14,19,48,.6);backdrop-filter:blur(6px)}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div style="display:grid;place-items:center;min-height:100vh;color:var(--mut);font-size:15px">جاري التحميل…</div></div>
 <div id="t" role="status"></div>
 <script>
 const $=s=>document.querySelector(s);
+const _lib={};const loadLib=(u,t)=>t()?Promise.resolve():(_lib[u]||(_lib[u]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>{delete _lib[u];no(new Error('تعذّر تحميل مكتبة، تحقق من الاتصال'))};document.head.appendChild(e)})));
+const needQR=()=>loadLib('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',()=>window.qrcode);
+const needJsQR=()=>loadLib('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',()=>window.jsQR);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fd=d=>d?new Date(d).toLocaleDateString('ar-u-nu-latn',{weekday:'short',day:'numeric',month:'short'}):'';
 const ft=d=>d?new Date(d).toLocaleTimeString('ar-u-nu-latn',{hour:'2-digit',minute:'2-digit'}):'';
@@ -243,7 +247,7 @@ async function boot(){
   sb.from('swap_approvers').select('user_id').eq('user_id',me.id).maybeSingle()]);
  if(rs.error)setTimeout(()=>toast('تعذّر قراءة سجل المقيم: '+rs.error.message,1),500);
  roles=r.data||[];res=rs.data;swapAppr=!!ap.data;uname=p.data?.full_name_ar||me.email;
- shell();go('today');if(me.user_metadata?.must_change_password)setTimeout(()=>chPw(true),400);
+ shell();go('today');if(roles.length||swapAppr)getDeps().catch(()=>{});if(me.user_metadata?.must_change_password)setTimeout(()=>chPw(true),400);
 }
 async function logout(){clearInterval(bellT);if(chN){sb.removeChannel(chN);chN=null}await sb.auth.signOut();boot()}
 /* ---------- الاقتراحات ---------- */
@@ -276,10 +280,12 @@ const noRes=()=>M('<div class="card empty">حسابك غير مسجل كمقيم
 
 /* ---------- اليوم ---------- */
 const pos=()=>new Promise(r=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>r(p.coords),()=>r(null),{timeout:8000,enableHighAccuracy:true}):r(null));
+let _deps=null,_depsT=0;
+const getDeps=async()=>{if(!_deps||Date.now()-_depsT>3e5){_deps=await q(sb.from('departments').select('id,name_ar').eq('is_active',true).order('name_ar'));_depsT=Date.now()}return _deps.slice()};
 async function vToday(){
- const ab=canAbs()?await absToday():'';
- if(!res)return ab?M(ab):noRes();
- const [d,cr]=await Promise.all([q(sb.from('attendance_records').select('*').eq('resident_id',res.id).order('work_date',{ascending:false}).limit(7)),Promise.resolve(call('corrections_list',{_only_pending:false})).catch(()=>null)]);
+ const abP=canAbs()?absToday():Promise.resolve('');
+ if(!res){const ab=await abP;return ab?M(ab):noRes()}
+ const [ab,d,cr]=await Promise.all([abP,q(sb.from('attendance_records').select('*').eq('resident_id',res.id).order('work_date',{ascending:false}).limit(7)),Promise.resolve(call('corrections_list',{_only_pending:false})).catch(()=>null)]);
  vtRows=d;
  const t=d.find(r=>r.work_date===today());
  /* مناوبة ليلية: سجل بدأ قبل اليوم (خلال 36 ساعة) ولسا بلا انصراف */
@@ -351,7 +357,7 @@ async function vShifts(mode='mine'){
  const safe=p=>Promise.resolve(p).catch(()=>null);
  let deps=[];
  if(!res||mgr){
-  deps=await q(sb.from('departments').select('id,name_ar').eq('is_active',true).order('name_ar'));
+  deps=await getDeps();
   if(!isAdmin()&&!has('hr_officer')&&!swapAppr){const ids=roles.filter(r=>r.role==='department_head').map(r=>r.department_id);deps=deps.filter(d=>ids.includes(d.id))}
  }
  if(res)swDept=res.department_id;else swDept=deps.some(d=>d.id===swDept)?swDept:(deps[0]?.id||null);
@@ -515,7 +521,7 @@ async function corrSend(id){
 }
 let fxDept=null,fxRes=[];
 async function vFix(){
- let deps=await q(sb.from('departments').select('id,name_ar').eq('is_active',true).order('name_ar'));
+ let deps=await getDeps();
  if(!isAdmin()){const ids=roles.filter(r=>['department_head','chief_resident'].includes(r.role)).map(r=>r.department_id);deps=deps.filter(d=>ids.includes(d.id))}
  if(!deps.length)return M('<div class="card">لا توجد أقسام تديرها.</div>');
  fxDept=deps.some(d=>d.id===fxDept)?fxDept:deps[0].id;
@@ -580,7 +586,7 @@ const monthEnd=c=>{const [y,m]=c.split('-').map(Number);return c+'-'+String(new 
 const PAL=['#2563eb','#16a34a','#f59e0b','#dc2626','#7c3aed','#0891b2','#db2777','#64748b'];
 const SC={present:'#16a34a',late:'#f59e0b',absent:'#dc2626',on_leave:'#2563eb',on_shift:'#7c3aed',excused:'#64748b'};
 async function myDeps(){
- let d=await q(sb.from('departments').select('id,name_ar').eq('is_active',true).order('name_ar'));
+ let d=await getDeps();
  if(!isAdmin()&&!has('hr_officer')&&!swapAppr){
   const ids=roles.filter(r=>['department_head','chief_resident','program_director'].includes(r.role)).map(r=>r.department_id);
   if(!ids.includes(null))d=d.filter(x=>ids.includes(x.id));
@@ -715,7 +721,7 @@ async function dec(t,id,d){
 /* ---------- التفقد ---------- */
 let rcDept=null;
 async function vRc(){
- let deps=await q(sb.from('departments').select('id,name_ar').eq('is_active',true).order('name_ar'));
+ let deps=await getDeps();
  if(!isAdmin()){const ids=roles.filter(r=>['department_head','chief_resident'].includes(r.role)).map(r=>r.department_id);deps=deps.filter(d=>ids.includes(d.id))}
  if(!deps.length)return M('<div class="card">لا توجد أقسام تديرها.</div>');
  rcDept=rcDept&&deps.some(d=>d.id===rcDept)?rcDept:deps[0].id;
@@ -844,7 +850,7 @@ async function delRole(rid){if(!confirm('إزالة هذا الدور؟'))return
 let REP=[];
 const TY={morning:'صباحي',evening:'مسائي',night:'ليلي',random:'عشوائي'};
 async function vRep(){
- let deps=await q(sb.from('departments').select('id,name_ar').eq('is_active',true).order('name_ar'));
+ let deps=await getDeps();
  if(!isAdmin()&&!has('hr_officer')){const ids=roles.filter(r=>['department_head','chief_resident'].includes(r.role)).map(r=>r.department_id);deps=deps.filter(x=>ids.includes(x.id))}
  const t=today();
  M(`<div class="card"><div class="g3"><div><label>من</label><input id="rf" type="date" value="${t.slice(0,8)}01"></div>
@@ -951,14 +957,15 @@ function dlg(id,html){$('#'+id)?.remove();const d=document.createElement('dialog
  d.addEventListener('close',()=>{d.remove();clearInterval(qrT);stopCam()});document.body.appendChild(d);d.showModal()}
 async function rcQr(sid){
  dlg('qrdlg','<h3>رمز الحضور</h3><div id="qrimg" style="background:#fff;color:#000;padding:14px;border-radius:14px;display:inline-block;min-width:200px;min-height:200px"></div><p class="mut">يتجدد تلقائياً. اطلب من المقيمين مسحه من التطبيق.</p><button class="o" onclick="$(\'#qrdlg\').close()">إغلاق</button>');
- const draw=async()=>{try{const r=await call('rollcall_qr_token',{_session_id:sid});const g=qrcode(0,'M');g.addData(r.code);g.make();$('#qrimg').innerHTML=g.createSvgTag(6,0)}catch(e){clearInterval(qrT);$('#qrimg').textContent=e.message||'تعذّر إنشاء الرمز'}};
- await draw();qrT=setInterval(draw,20000);
+ const draw=async()=>{try{await needQR();const r=await call('rollcall_qr_token',{_session_id:sid});const g=qrcode(0,'M');g.addData(r.code);g.make();$('#qrimg').innerHTML=g.createSvgTag(6,0)}catch(e){clearInterval(qrT);$('#qrimg').textContent=e.message||'تعذّر إنشاء الرمز'}};
+ await draw();qrT=setInterval(()=>{if(!$('#qrimg')){clearInterval(qrT);return}draw()},20000);
 }
 async function qrScan(){
  dlg('scdlg','<h3>مسح رمز الحضور</h3><video id="cv" playsinline muted style="width:100%;border-radius:14px;background:#000"></video><p class="mut" id="cm">وجّه الكاميرا نحو الرمز</p><button class="o" onclick="$(\'#scdlg\').close()">إغلاق</button>');
  try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
  catch(e){$('#cm').textContent='تعذّر فتح الكاميرا. اسمح بالوصول للكاميرا من إعدادات المتصفح';return}
  const v=$('#cv');v.srcObject=camS;await v.play();
+ if(!('BarcodeDetector' in window))needJsQR().catch(()=>{});
  const bd='BarcodeDetector' in window?new BarcodeDetector({formats:['qr_code']}):null;
  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let busy=false;
  const tick=async()=>{
@@ -1195,7 +1202,7 @@ function shell(){
  <div id="bellp" class="card" style="display:none;position:fixed;top:72px;inset-inline-end:16px;width:min(380px,92vw);max-height:70vh;overflow:auto;z-index:60;box-shadow:0 24px 60px -18px rgba(14,19,48,.45)"></div>
  <div class="content"><div class="top"><div><h1 id="ttl"></h1><span class="mut" id="dt"></span></div></div><main id="main"></main></div>`;
  $('#dt').textContent=new Date().toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- bellRefresh();clearInterval(bellT);bellT=setInterval(bellRefresh,60000);
+ setTimeout(bellRefresh,1500);clearInterval(bellT);bellT=setInterval(bellRefresh,60000);
  if(chN)sb.removeChannel(chN);
  chN=sb.channel('nt').on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+me.id},()=>bellRefresh()).subscribe();
 }
@@ -1224,7 +1231,7 @@ async function exportPdf(){
  setTimeout(()=>window.print(),150);
 }
 
-boot();
+document.readyState==='loading'?addEventListener('DOMContentLoaded',boot):boot();
 </script>
 <script>
 /* ---------- شريط تثبيت التطبيق على الموبايل ---------- */
