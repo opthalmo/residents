@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>نظام إدارة المقيمين</title>
+<title>ESH</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="المقيمين">
+<meta name="apple-mobile-web-app-title" content="ESH">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400..700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -1213,7 +1213,7 @@ async function exportAtt(){
 }
 
 const LOGO='<svg class="logo" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><rect width="48" height="48" rx="14" fill="currentColor"/><path d="M3.5 24C9 14 16.5 9.5 24 9.5S39 14 44.5 24C39 34 31.5 38.5 24 38.5S9 34 3.5 24Z" style="fill:var(--on,#fff)"/><circle cx="24" cy="24" r="10.2" fill="currentColor"/><path d="M16.8 24.4h4.1l2-4.6 3.4 9.2 2-4.6h3.9" fill="none" style="stroke:var(--on,#fff)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36.4" cy="13.6" r="2.9" fill="#ff7a4d"/></svg>';
-const authWrap=i=>`<div class="auth"><div class="ab"><svg class="ecg" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120H250l22-70 32 150 30-100 20 20H800"/></svg><div class="abi">${LOGO}<h2>إدارة المقيمين،<br>بدقة تليق بالمشفى.</h2><p>الحضور والتفقد والإجازات والمناوبات في مكان واحد، بصلاحيات دقيقة وسجل تدقيق كامل.</p><ul><li>تفقد لحظي</li><li>مسار اعتماد</li><li>تقارير Excel</li><li>تبديل المناوبات</li></ul></div></div><div class="af">${i}</div></div>`;
+const authWrap=i=>`<div class="auth"><div class="ab"><svg class="ecg" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120H250l22-70 32 150 30-100 20 20H800"/></svg><div class="abi">${LOGO}<h2>ESH،<br>بدقة تليق بالمشفى.</h2><p>الحضور والتفقد والإجازات والمناوبات في مكان واحد، بصلاحيات دقيقة وسجل تدقيق كامل.</p><ul><li>تفقد لحظي</li><li>مسار اعتماد</li><li>تقارير Excel</li><li>تبديل المناوبات</li></ul></div></div><div class="af">${i}</div></div>`;
 Object.assign(IC,{sug:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>'});
 const TDESC={today:'حضورك وانصرافك ومناوبات اليوم',prog:'البرنامج الشهري والتبديل',req:'إجازات وأذونات وأرصدتك',shifts:'مناوباتك القادمة',dash:'مؤشرات الحضور والغياب',abs:'الغيابات والمناوبات المكشوفة',cal:'تقويم الإجازات',appr:'طلبات بانتظار قرارك',rc:'جلسات التفقد اللحظي',fix:'طلبات تصحيح الحضور',rep:'تقارير التفقد',exp:'تصدير ملفات Excel',depts:'الأقسام والدوام',users:'المستخدمون والأدوار',sug:'اقتراحاتك وملاحظاتك'};
 const TGROUPS=[['يومي',['today','prog','shifts','req']],['المتابعة',['dash','abs','cal','rc','fix']],['الاعتماد والتقارير',['appr','rep','exp']],['الإدارة',['depts','users']],['أخرى',['sug']]];
@@ -1240,7 +1240,7 @@ function shell(){
  T.push(['sug','الاقتراحات']);
  window.TABS=T;
  const top=['super_admin','hospital_admin','department_head','program_director','chief_resident','hr_officer'].find(r=>has(r));
- $('#app').innerHTML=`<header class="bar"><div class="brand">${LOGO}<b>المقيمين</b></div><nav id="nav" class="dock" aria-label="التنقل الرئيسي"></nav>
+ $('#app').innerHTML=`<header class="bar"><div class="brand">${LOGO}<b>ESH</b></div><nav id="nav" class="dock" aria-label="التنقل الرئيسي"></nav>
  <div class="tools">${res?`<button class="s qs" id="qs" onclick="run(qrScan)">${ico('qr')}<span>مسح QR للحضور</span></button>`:''}
  <button class="ic" id="bell" onclick="bellToggle()" aria-label="الإشعارات">${ico('bell')}<span id="bellc" style="display:none;position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center;padding:0 4px"></span></button>
  <button class="ic" onclick="menuToggle()" aria-label="القائمة الكاملة">${ico('grid')}</button>
@@ -1272,7 +1272,7 @@ async function exportPdf(){
  pr.innerHTML=`<h2>برنامج المناوبات · ${E(d?.name_ar||'')}</h2><p>${mn(swMonth+'-01')}</p>
   <table><thead><tr><th>التاريخ</th>${names.map(n=>`<th>${E(n)}</th>`).join('')}</tr></thead>
   <tbody>${days.map(x=>`<tr><td>${fd(x)}</td>${names.map(n=>`<td>${cell(x,n)}</td>`).join('')}</tr>`).join('')}</tbody></table>
-  <p class="ft">نظام إدارة المقيمين · صدر بتاريخ ${new Date().toLocaleDateString('ar-u-nu-latn')}</p>`;
+  <p class="ft">ESH · صدر بتاريخ ${new Date().toLocaleDateString('ar-u-nu-latn')}</p>`;
  const st=document.createElement('style');st.id='ppst';st.textContent='@page{size:A4 landscape;margin:10mm}';document.head.appendChild(st);
  document.body.classList.add('pp');
  const done=()=>{document.body.classList.remove('pp');st.remove();pr.innerHTML='';window.removeEventListener('afterprint',done)};
