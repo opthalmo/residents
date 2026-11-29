@@ -495,6 +495,32 @@ async function vAbs(){
   ${G.length?`<h3 style="margin-top:16px">مناوبات تحتاج تعويض</h3>`+G.map(r=>`<div class="row"><span><b>${E(r.template_name)}</b> <span class="mut">${E(r.resident_name)} (${r.kind==='leave'?'إجازة':'إذن'})</span></span><span class="b ${r.status==='approved'?'absent':'pending'}">${r.status==='approved'?'تعويض مطلوب':'قيد الموافقة'}</span></div>`).join(''):''}</div>`}).join(''));
 }
 
+/* ---------- صوت الإشعارات (يعمل والتطبيق مفتوح) ---------- */
+let sndCtx=null,bellSeen=null,bellFor=null;
+const sndOn=()=>{try{return localStorage.getItem('rms-sound')!=='off'}catch(e){return true}};
+function sndUnlock(){try{sndCtx=sndCtx||new (window.AudioContext||window.webkitAudioContext)();if(sndCtx.state!=='running')sndCtx.resume()}catch(e){}}
+/* المتصفح لا يسمح بالصوت قبل أول لمسة من المستخدم */
+['pointerdown','keydown'].forEach(v=>document.addEventListener(v,sndUnlock,{capture:true,passive:true}));
+/* نغمة خاصة بالتطبيق: ثلاث نوتات صاعدة ثم رنة */
+function sndPlay(){
+ if(!sndCtx)return;
+ try{sndCtx.resume();const t0=sndCtx.currentTime+.03;
+  [[659.25,0,.18],[830.61,.13,.18],[987.77,.26,.18],[1318.5,.45,.7]].forEach(([f,at,len])=>{
+   [[1,.28],[2,.07]].forEach(([mul,vol])=>{const o=sndCtx.createOscillator(),g=sndCtx.createGain(),s=t0+at;
+    o.type='sine';o.frequency.value=f*mul;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+len);
+    o.connect(g);g.connect(sndCtx.destination);o.start(s);o.stop(s+len+.05)})});
+ }catch(e){}
+}
+function sndAlert(n){if(sndOn()){sndPlay();try{navigator.vibrate?.([120,60,120,60,250])}catch(e){}}toast('🔔 '+n.title)}
+function sndToggle(){try{localStorage.setItem('rms-sound',sndOn()?'off':'on')}catch(e){}if(sndOn()){sndUnlock();sndPlay()}bellDraw()}
+async function bellNew(){
+ const {data,error}=await sb.from('notifications').select('title,created_at').eq('user_id',me.id).is('read_at',null).order('created_at',{ascending:false}).limit(1);
+ if(error)return;
+ const n=data?.[0],at=n?Date.parse(n.created_at):0;
+ if(bellFor!==me.id){bellFor=me.id;bellSeen=at;return}
+ if(at>bellSeen){bellSeen=at;sndAlert(n)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)bellRefresh()});
 /* ---------- جرس الإشعارات ---------- */
 document.addEventListener('click',e=>{const p=$('#bellp');if(p&&p.style.display==='block'&&!e.target.closest('#bellp,#bell'))p.style.display='none'});
 async function bellRefresh(full){
@@ -503,6 +529,7 @@ async function bellRefresh(full){
   const {count}=await sb.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',me.id).is('read_at',null);
   bellU=count||0;const b=$('#bellc');
   if(b){b.textContent=bellU>99?'99+':bellU;b.style.display=bellU?'flex':'none'}
+  await bellNew();
   if(full||$('#bellp')?.style.display==='block'){
    const {data}=await sb.from('notifications').select('*').eq('user_id',me.id).order('created_at',{ascending:false}).limit(25);
    bellN=data||[];bellDraw();
@@ -512,6 +539,7 @@ async function bellRefresh(full){
 function bellDraw(){
  const p=$('#bellp');if(!p)return;
  p.innerHTML=`<div class="acts" style="justify-content:space-between;margin-bottom:8px"><b>الإشعارات</b>${bellU?`<button class="o s" onclick="run(bellAll)">تعليم الكل كمقروء</button>`:''}</div>`+
+  `<div class="acts" style="margin-bottom:8px"><button class="o s" onclick="event.stopPropagation();sndToggle()">${sndOn()?'🔔 الصوت مفعّل':'🔕 الصوت متوقف'}</button><button class="o s" onclick="event.stopPropagation();sndUnlock();sndPlay()">تجربة النغمة</button></div>`+
   (bellN.map(n=>`<div class="row" style="cursor:pointer;${n.read_at?'opacity:.65':''}" onclick="run(()=>bellOpen('${n.id}'))"><span>${n.read_at?'':'<b style="color:var(--teal2)">● </b>'}<b>${E(n.title)}</b>${n.body?`<br><span class="mut">${E(n.body)}</span>`:''}<br><span class="mut" style="font-size:12px">${fdt(n.created_at)}</span></span></div>`).join('')||'<p class="mut">لا توجد إشعارات</p>');
 }
 function bellToggle(){
@@ -524,7 +552,7 @@ function bellDest(n){
  if(/swap_pending/.test(t))return TABS.some(x=>x[0]==='appr')?'appr':'shifts';
  if(/swap/.test(t))return 'shifts';
  if(/correction/.test(t))return canRc()?'fix':'today';
- if(/rollcall/.test(t))return canRc()?'rc':null;
+ if(/rollcall/.test(t))return canRc()?'rc':'today';
  if(/leave|permission|request/.test(t))return 'req';
  return null;
 }
