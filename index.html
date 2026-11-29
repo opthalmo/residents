@@ -161,6 +161,8 @@ dialog::backdrop{background:rgba(14,19,48,.6);backdrop-filter:blur(6px)}
 .card{padding:18px}.mpanel{padding:20px;border-radius:26px}}
 @media print{.bar,.dock,#t,button,.acts{display:none!important}.content{padding:0}.card{break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#pr{display:none}
+@media print{body.pp #app,body.pp #t,body.pp dialog{display:none!important}body.pp{background:#fff!important}body.pp #pr{display:block!important;background:#fff}#pr,#pr *{color:#000!important}#pr h2{margin:0 0 2px;font-size:20px}#pr p{margin:0 0 8px;font-size:12px}#pr table{width:100%;font-size:10.5px;border-collapse:collapse}#pr th,#pr td{border:1px solid #888;padding:3px 6px;white-space:normal;text-align:center}#pr th{background:#e8e8e8!important}#pr tr{break-inside:avoid}#pr thead{display:table-header-group}#pr small{font-size:8.5px}#pr .ft{margin-top:8px;font-size:9px}}
 </style>
 </head>
 <body>
@@ -384,16 +386,18 @@ function gridCard(g,deps){
   ${res?'':`<div><label>القسم</label><select onchange="swDept=this.value;go('prog')">${deps.map(d=>`<option value="${d.id}" ${d.id===swDept?'selected':''}>${E(d.name_ar)}</option>`).join('')}</select></div>`}</div>`;
  if(g===null)return `<div class="card"><h3>البرنامج الشهري</h3>${ctl}<p class="mut">تعذّر تحميل البرنامج. شغّل ملف shift-swaps.sql.</p></div>`;
  const cols=new Map();g.forEach(r=>{if(!cols.has(r.template_name))cols.set(r.template_name,r.start_ts.slice(11,16))});
- const names=[...cols.keys()].sort((a,b)=>(a.includes('ليل')-b.includes('ليل'))||a.localeCompare(b,'ar'));
+ const K=n=>n.includes('ليل')?1:/^مناوب ثان/.test(n)?2:/^مناوب ثالث/.test(n)?3:0;
+ const names=[...cols.keys()].sort((a,b)=>(K(a)-K(b))||a.localeCompare(b,'ar'));
  const days=[...new Set(g.map(r=>r.shift_date))];
- const dayN=names.filter(n=>!n.includes('ليل')),slot={};
+ const dayN=names.filter(n=>!n.includes('ليل')&&!/^مناوب (ثان|ثالث)/.test(n)),slot={};
  days.forEach(d=>{
   const arr=g.filter(r=>r.shift_date===d&&dayN.includes(r.template_name)).sort((x,y)=>(y.year_rank||0)-(x.year_rank||0)||x.resident_name.localeCompare(y.resident_name,'ar'));
   slot[d]={};dayN.forEach((n,i)=>slot[d][n]=i===dayN.length-1?arr.slice(i):(arr[i]?[arr[i]]:[]));
   names.filter(n=>!dayN.includes(n)).forEach(n=>slot[d][n]=g.filter(r=>r.shift_date===d&&r.template_name===n));
  });
  const cell=(d,n)=>(slot[d][n]||[]).map(r=>(r.is_mine?`<b style="color:var(--teal2)">${E(r.resident_name)}</b>`:E(r.resident_name))+(r.training_year?` <small class="mut">${yr(r.training_year)}</small>`:'')).join('، ')||'—';
- return `<div class="card" style="overflow-x:auto"><h3>البرنامج الشهري</h3>${ctl}<div class="acts" style="margin:0 0 12px"><button class="o s" onclick="exM=swMonth;exD=swDept;run(exportShifts)">تنزيل Excel</button></div>${days.length?`<table><tr><th>التاريخ</th>${names.map(n=>`<th>${E(n)}</th>`).join('')}</tr>${days.map(d=>`<tr><td>${fd(d)}</td>${names.map(n=>`<td>${cell(d,n)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="mut">لا يوجد برنامج منشور لهذا الشهر</p>'}</div>`;
+ window.PRG={days,names,cell};
+ return `<div class="card" style="overflow-x:auto"><h3>البرنامج الشهري</h3>${ctl}<div class="acts" style="margin:0 0 12px"><button class="o s" onclick="exM=swMonth;exD=swDept;run(exportShifts)">تنزيل Excel</button><button class="o s" onclick="run(exportPdf)">تصدير PDF</button></div>${days.length?`<table><tr><th>التاريخ</th>${names.map(n=>`<th>${E(n)}</th>`).join('')}</tr>${days.map(d=>`<tr><td>${fd(d)}</td>${names.map(n=>`<td>${cell(d,n)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="mut">لا يوجد برنامج منشور لهذا الشهر</p>'}</div>`;
 }
 async function swPick(id){
  const c=await call('swap_candidates',{_assignment:id});
@@ -926,7 +930,7 @@ function chPw(forced){
   <div class="fld"><label>تأكيد كلمة المرور</label><input id="np2" type="password" dir="ltr" autocomplete="new-password"></div>
   <p id="pwerr" role="alert" style="color:#dc2626;margin:0 0 10px"></p>
   <div class="acts"><button type="submit">حفظ</button>${forced?'':`<button type="button" class="o" onclick="$('#pwdlg').remove()">إلغاء</button>`}</div></form>`;
- d.addEventListener('close',()=>d.remove());if(forced)d.addEventListener('cancel',e=>e.preventDefault());
+ d.addEventListener('close',()=>{d.remove();if(forced&&!window.__pwOk)setTimeout(()=>chPw(true),0)});if(forced){d.addEventListener('cancel',e=>e.preventDefault());d.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault()})}
  document.body.appendChild(d);d.showModal();
 }
 async function savePw(){
@@ -936,7 +940,7 @@ async function savePw(){
  if(p!==$('#np2').value)return err('كلمتا المرور غير متطابقتين');
  const {error}=await sb.auth.updateUser({password:p,data:{must_change_password:false}});
  if(error)return err(error.message);
- $('#pwdlg').remove();toast('تم تغيير كلمة المرور');
+ window.__pwOk=true;$('#pwdlg').remove();toast('تم تغيير كلمة المرور');
 }
 /* ---------- QR للتفقد ---------- */
 let qrT=null,camS=null;
@@ -1028,7 +1032,7 @@ const XL=(()=>{
   return zip([
    {name:'[Content_Types].xml',data:`${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${shs.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
    {name:'_rels/.rels',data:`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
-   {name:'xl/workbook.xml',data:`${X}<workbook xmlns="${N}" xmlns:r="${R}"><bookViews><workbookView rightToLeft="1"/></bookViews><sheets>${nm.map((n,i)=>`<sheet name="${esc(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr fullCalcOnLoad="1"/></workbook>`},
+   {name:'xl/workbook.xml',data:`${X}<workbook xmlns="${N}" xmlns:r="${R}"><bookViews><workbookView/></bookViews><sheets>${nm.map((n,i)=>`<sheet name="${esc(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr fullCalcOnLoad="1"/></workbook>`},
    {name:'xl/_rels/workbook.xml.rels',data:`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${shs.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${shs.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`},
    {name:'xl/styles.xml',data:`${X}<styleSheet xmlns="${N}">${nfs.length?`<numFmts count="${nfs.length}">${nfs.map((f,i)=>`<numFmt numFmtId="${164+i}" formatCode="${esc(f)}"/>`).join('')}</numFmts>`:''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
    ...shs.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheet(s,i===0)}))]);
@@ -1050,7 +1054,7 @@ async function vExp(){
    <p class="mut">ملخص شهري لكل مقيم، مصفوفة الحضور اليومي بالألوان، سجل الدخول والانصراف، ونتائج جلسات التفقد.</p>
    <button onclick="run(exportAtt)">تنزيل ملف Excel</button></div>
   <div class="card ex"><div class="exi">${ico('shifts')}</div><h3>ملف المناوبات</h3>
-   <p class="mut">البرنامج الشهري يوماً بيوم (3 نهاري و1 ليلي)، ومصفوفة المناوبات لكل مقيم مع المجاميع والعطل.</p>
+   <p class="mut">البرنامج الشهري يوماً بيوم (نهاري، ليلي، المناوب الثاني والثالث)، ومصفوفة المناوبات لكل مقيم مع المجاميع والعطل.</p>
    <button onclick="run(exportShifts)">تنزيل ملف Excel</button></div></div>`);
 }
 function xsty(){
@@ -1063,7 +1067,7 @@ function xsty(){
   date:S({h:'center',bd:'D5E2E0',nf:'dd/mm/yyyy'}),dateH:S({h:'center',bd:'D5E2E0',fill:'FFF3D6',nf:'dd/mm/yyyy'}),
   dec:S({h:'center',bd:'D5E2E0',nf:'0.0'}),pct:S({h:'center',bd:'D5E2E0',nf:'0%'}),
   tot:S({b:1,h:'center',bd:'9FBDBA',fill:'E1F0EE'}),totT:S({b:1,h:'right',bd:'9FBDBA',fill:'E1F0EE'}),totD:S({b:1,h:'center',bd:'9FBDBA',fill:'E1F0EE',nf:'0%'}),
-  day:S({b:1,h:'center',bd:'9FD3C8',fill:'D7ECEA'}),night:S({b:1,h:'center',bd:'B9ADEB',fill:'E4DFFA'}),
+  day:S({b:1,h:'center',bd:'9FD3C8',fill:'D7ECEA'}),ext:S({b:1,h:'center',bd:'E9C46A',fill:'FCEFD0'}),night:S({b:1,h:'center',bd:'B9ADEB',fill:'E4DFFA'}),
   stat:{present:st(1,'DCF2E6'),late:st(1,'FCEFD0'),absent:st(1,'FBE3E0'),on_leave:st(1,'DCE8FB'),on_shift:st(1,'EADFFB'),excused:st(1,'E8EDF2'),off_duty:st(0,'F4F8F7')}};
 }
 const xSer=d=>{const[y,m,dd]=String(d).slice(0,10).split('-').map(Number);return(Date.UTC(y,m-1,dd)-Date.UTC(1899,11,30))/864e5};
@@ -1078,33 +1082,33 @@ async function exportShifts(){
  const dn=((await myDeps()).find(x=>x.id===exD)||{}).name_ar||'',first=exM+'-01',last=monthEnd(exM);
  const g=await call('schedule_view',{_department_id:exD,_from:first,_to:last});
  if(!g.length)throw new Error('لا يوجد برنامج مناوبات لهذا الشهر');
- const S=xsty(),isH=d=>[5,6].includes(xDow(d)),isN=r=>String(r.template_name).includes('ليل');
+ const S=xsty(),isH=d=>[5,6].includes(xDow(d)),isN=r=>String(r.template_name).includes('ليل'),isX=r=>/^مناوب (ثان|ثالث)/.test(String(r.template_name)),is2=r=>/^مناوب ثان/.test(String(r.template_name)),is3=r=>/^مناوب ثالث/.test(String(r.template_name));
  const dates=[...new Set(g.map(r=>r.shift_date))].sort(),sub=`${dn} — ${mn(first)} — صدر بتاريخ ${today()}`;
- const cnt=(d,n)=>g.filter(r=>r.shift_date===d&&isN(r)===n).length;
+ const cnt=(d,n)=>g.filter(r=>r.shift_date===d&&!isX(r)&&isN(r)===n).length;
  const dMax=Math.max(1,...dates.map(d=>cnt(d,false))),nMax=Math.max(1,...dates.map(d=>cnt(d,true)));
  const lbl=r=>r.resident_name+(r.training_year?' ('+r.training_year+')':'');
- const heads=['التاريخ','اليوم',...Array.from({length:dMax},(_,i)=>'نهاري '+(i+1)),...Array.from({length:nMax},(_,i)=>nMax>1?'ليلي '+(i+1):'ليلي')];
+ const heads=['التاريخ','اليوم',...Array.from({length:dMax},(_,i)=>'نهاري '+(i+1)),...Array.from({length:nMax},(_,i)=>nMax>1?'ليلي '+(i+1):'ليلي'),'مناوب ثانٍ','مناوب ثالث'];
  const rows=dates.map(d=>{
-  const h=isH(d),T=h?S.hol:S.txt,dp=g.filter(r=>r.shift_date===d&&!isN(r)).sort((a,b)=>(b.year_rank||0)-(a.year_rank||0)||a.resident_name.localeCompare(b.resident_name,'ar')),np=g.filter(r=>r.shift_date===d&&isN(r));
+  const h=isH(d),T=h?S.hol:S.txt,dp=g.filter(r=>r.shift_date===d&&!isN(r)&&!isX(r)).sort((a,b)=>(b.year_rank||0)-(a.year_rank||0)||a.resident_name.localeCompare(b.resident_name,'ar')),np=g.filter(r=>r.shift_date===d&&isN(r)),jn=f=>g.filter(r=>r.shift_date===d&&f(r)).map(lbl).join('، ');
   return[{v:xSer(d),s:h?S.dateH:S.date},{v:XD[xDow(d)]+(h?' (عطلة)':''),s:h?S.holC:S.ctr},
-   ...Array.from({length:dMax},(_,i)=>({v:dp[i]?lbl(dp[i]):'',s:T})),...Array.from({length:nMax},(_,i)=>({v:np[i]?lbl(np[i]):'',s:T}))]});
- const sh1=xTable(S,'البرنامج الشهري',sub,heads,rows,[14,16,...Array(dMax+nMax).fill(26)]);
+   ...Array.from({length:dMax},(_,i)=>({v:dp[i]?lbl(dp[i]):'',s:T})),...Array.from({length:nMax},(_,i)=>({v:np[i]?lbl(np[i]):'',s:T})),{v:jn(is2),s:T},{v:jn(is3),s:T}]});
+ const sh1=xTable(S,'البرنامج الشهري',sub,heads,rows,[14,16,...Array(dMax+nMax+2).fill(26)]);
  // مصفوفة المقيمين
- const res=new Map();g.forEach(r=>{if(!res.has(r.resident_name))res.set(r.resident_name,{n:r.resident_name,y:r.training_year||'',m:{}});res.get(r.resident_name).m[r.shift_date]=isN(r)?'ل':'ن'});
+ const res=new Map();g.forEach(r=>{if(!res.has(r.resident_name))res.set(r.resident_name,{n:r.resident_name,y:r.training_year||'',m:{}});res.get(r.resident_name).m[r.shift_date]=(res.get(r.resident_name).m[r.shift_date]||'')+(isN(r)?'ل':is2(r)?'٢':is3(r)?'٣':'ن')});
  const list=[...res.values()].sort((a,b)=>a.y.localeCompare(b.y)||a.n.localeCompare(b.n,'ar'));
  const hc=dates.map((d,i)=>isH(d)?i:-1).filter(i=>i>=0),nd=dates.length;
  const c0=2,cEnd=XL.col(c0+nd-1);
- const R=[[{v:ORG+' — مصفوفة المناوبات',s:S.title}],[{v:sub+'   (ن = نهاري، ل = ليلي)',s:S.sub}],null,
-  [{v:'الاسم',s:S.head},{v:'السنة',s:S.head},...dates.map(d=>({v:XD[xDow(d)].slice(0,3),s:isH(d)?S.holC:S.head})),{v:'نهاري',s:S.head},{v:'ليلي',s:S.head},{v:'المجموع',s:S.head},{v:'عطل',s:S.head}],
+ const R=[[{v:ORG+' — مصفوفة المناوبات',s:S.title}],[{v:sub+'   (ن = نهاري، ل = ليلي، ٢ = مناوب ثانٍ، ٣ = مناوب ثالث)',s:S.sub}],null,
+  [{v:'الاسم',s:S.head},{v:'السنة',s:S.head},...dates.map(d=>({v:XD[xDow(d)].slice(0,3),s:isH(d)?S.holC:S.head})),{v:'نهاري',s:S.head},{v:'ليلي',s:S.head},{v:'ثانٍ',s:S.head},{v:'ثالث',s:S.head},{v:'المجموع',s:S.head},{v:'عطل',s:S.head}],
   [null,null,...dates.map(d=>({v:+d.slice(8),s:isH(d)?S.holC:S.head}))]];
  list.forEach((r,k)=>{
   const row=k+6,z=k%2?S.txtZ:S.txt,cz=k%2?S.ctrZ:S.ctr,rg=`C${row}:${cEnd}${row}`;
-  const dd=dates.filter(d=>r.m[d]==='ن').length,nn=dates.filter(d=>r.m[d]==='ل').length,hh=hc.filter(i=>r.m[dates[i]]).length;
-  R.push([{v:r.n,s:z},{v:r.y,s:cz},...dates.map(d=>({v:r.m[d]||'',s:r.m[d]==='ن'?S.day:r.m[d]==='ل'?S.night:(isH(d)?S.holC:cz)})),
-   {f:`COUNTIF(${rg},"ن")`,v:dd,s:S.tot},{f:`COUNTIF(${rg},"ل")`,v:nn,s:S.tot},{f:`${XL.col(c0+nd)}${row}+${XL.col(c0+nd+1)}${row}`,v:dd+nn,s:S.tot},
+  const hs=(d,c)=>(r.m[d]||'').includes(c),dd=dates.filter(d=>hs(d,'ن')).length,nn=dates.filter(d=>hs(d,'ل')).length,x2=dates.filter(d=>hs(d,'٢')).length,x3=dates.filter(d=>hs(d,'٣')).length,hh=hc.filter(i=>r.m[dates[i]]).length;
+  R.push([{v:r.n,s:z},{v:r.y,s:cz},...dates.map(d=>({v:r.m[d]||'',s:/ن/.test(r.m[d]||'')?S.day:/ل/.test(r.m[d]||'')?S.night:r.m[d]?S.ext:(isH(d)?S.holC:cz)})),
+   {f:`COUNTIF(${rg},"*ن*")`,v:dd,s:S.tot},{f:`COUNTIF(${rg},"*ل*")`,v:nn,s:S.tot},{f:`COUNTIF(${rg},"*٢*")`,v:x2,s:S.tot},{f:`COUNTIF(${rg},"*٣*")`,v:x3,s:S.tot},{f:`SUM(${XL.col(c0+nd)}${row}:${XL.col(c0+nd+3)}${row})`,v:dd+nn+x2+x3,s:S.tot},
    {f:hc.length?`COUNTA(${hc.map(i=>XL.col(c0+i)+row).join(',')})`:'0',v:hh,s:S.tot}]);
  });
- const sh2={name:'مصفوفة المناوبات',rows:R,widths:[22,8,...Array(nd).fill(4.6),8,8,9,8],merges:['A1:'+XL.col(c0+nd+3)+'1','A2:'+XL.col(c0+nd+3)+'2'],h:{0:30,3:24},freeze:[2,5],land:true};
+ const sh2={name:'مصفوفة المناوبات',rows:R,widths:[22,8,...Array(nd).fill(4.6),8,8,8,8,9,8],merges:['A1:'+XL.col(c0+nd+5)+'1','A2:'+XL.col(c0+nd+5)+'2'],h:{0:30,3:24},freeze:[2,5],land:true};
  XL.save(XL.book([sh1,sh2]),`shifts_${exM}.xlsx`);toast('تم تنزيل ملف المناوبات');
 }
 async function exportAtt(){
@@ -1201,6 +1205,23 @@ function go(t){
  M('<div class="sk"></div><div class="sk" style="height:150px"></div><div class="sk"></div>');
  window.scrollTo({top:0});
  run(()=>({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,rep:vRep,exp:vExp,sug:vSug})[t]());
+}
+
+/* ---------- تصدير البرنامج PDF (طباعة المتصفح: اختر "حفظ كـ PDF") ---------- */
+async function exportPdf(){
+ if(!window.PRG||!PRG.days.length)return toast('لا يوجد برنامج لتصديره',1);
+ const d=await q(sb.from('departments').select('name_ar').eq('id',swDept).maybeSingle());
+ const {days,names,cell}=PRG;
+ let pr=$('#pr');if(!pr){pr=document.createElement('div');pr.id='pr';document.body.appendChild(pr)}
+ pr.innerHTML=`<h2>برنامج المناوبات · ${E(d?.name_ar||'')}</h2><p>${mn(swMonth+'-01')}</p>
+  <table><thead><tr><th>التاريخ</th>${names.map(n=>`<th>${E(n)}</th>`).join('')}</tr></thead>
+  <tbody>${days.map(x=>`<tr><td>${fd(x)}</td>${names.map(n=>`<td>${cell(x,n)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p class="ft">نظام إدارة المقيمين · صدر بتاريخ ${new Date().toLocaleDateString('ar-u-nu-latn')}</p>`;
+ const st=document.createElement('style');st.id='ppst';st.textContent='@page{size:A4 landscape;margin:10mm}';document.head.appendChild(st);
+ document.body.classList.add('pp');
+ const done=()=>{document.body.classList.remove('pp');st.remove();pr.innerHTML='';window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);
+ setTimeout(()=>window.print(),150);
 }
 
 boot();
