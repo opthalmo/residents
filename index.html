@@ -113,6 +113,9 @@ button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 .chips button{padding:5px 14px;font-size:12.5px;background:var(--fill);color:var(--ink);font-weight:500}
 .chips button:hover{background:var(--tl);color:var(--teal2)}
 .chips button.on{background:var(--teal);color:var(--on)}
+.chips select{width:auto;padding:5px 10px;font-size:12.5px;border:0;border-radius:99px;background:var(--fill);min-height:0}
+.chips select.on{background:var(--teal);color:var(--on)}
+.chips select option{background:var(--sf);color:var(--ink)}
 /* ---- عناصر العرض ---- */
 .big{font-size:22px;font-weight:700}.mut{color:var(--mut);font-size:13px}.sub{color:var(--mut);margin:0 0 24px}
 .b{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:9px;font-size:12px;font-weight:600;background:var(--fill);color:var(--mut)}
@@ -294,7 +297,9 @@ async function sgDone(id){await q(sb.from('suggestions').update({status:'done'})
 const noRes=()=>M('<div class="card empty">حسابك غير مسجل كمقيم، لذلك لا تتوفر هذه الشاشة. أضف سجلاً لك في جدول residents.</div>');
 
 /* ---------- اليوم ---------- */
-const pos=()=>new Promise(r=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>r(p.coords),()=>r(null),{timeout:8000,enableHighAccuracy:true}):r(null));
+/* الموقع: ما منستنى أكتر من 6 ثواني حتى لو المستخدم ما رد على طلب الإذن */
+const pos=()=>new Promise(r=>{if(!navigator.geolocation)return r(null);const t=setTimeout(()=>r(null),6000),end=v=>{clearTimeout(t);r(v)};
+ navigator.geolocation.getCurrentPosition(p=>end(p.coords),()=>end(null),{timeout:5000,maximumAge:60000,enableHighAccuracy:true})});
 let _deps=null,_depsT=0;
 const getDeps=async()=>{if(!_deps||Date.now()-_depsT>3e5){_deps=await q(sb.from('departments').select('id,name_ar').eq('is_active',true).order('name_ar'));_depsT=Date.now()}return _deps.slice()};
 async function vToday(){
@@ -304,20 +309,31 @@ async function vToday(){
  vtRows=d;
  const t=d.find(r=>r.work_date===today());
  /* مناوبة ليلية: سجل بدأ قبل اليوم (خلال 36 ساعة) ولسا بلا انصراف */
- const open=t?.check_in_at?null:d.find(r=>r.work_date<today()&&r.check_in_at&&!r.check_out_at&&Date.now()-new Date(r.check_in_at)<36*36e5);
+ const open=t?.check_in_at?null:d.find(r=>r.work_date<today()&&r.check_in_at&&!r.check_out_at&&!(r.manual_reason||'').startsWith('من التفقد')&&Date.now()-new Date(r.check_in_at)<36*36e5);
  const inn=t?.check_in_at,out=t?.check_out_at;
+ const canIn=!inn&&(!t||['absent','off_duty','on_shift'].includes(t.status));
+ const msg=inn?(out?'انتهى دوامك لليوم ✓':'حضورك مسجّل ✓'):t?.status==='on_leave'?'أنت في إجازة اليوم':!canIn?'حالتك اليوم: '+(ST[t.status]||t.status):'لسا ما سجّلت حضورك';
+ const note=[inn?'الدخول '+ft(inn):'',out?'الانصراف '+ft(out):'',t?.late_minutes?'تأخير '+t.late_minutes+' دقيقة':'',!inn&&t?.status==='on_shift'?'عندك مناوبة اليوم':'',!inn&&t?.status==='absent'?'مسجّل غياب، وفيك تسجّل حضورك':''].filter(Boolean).join(' · ');
+ const bIn=c=>`<button class="${c}" onclick="att(this,checkIn)">تسجيل الحضور</button>`,bOut=c=>`<button class="${c}" onclick="att(this,checkOut)">تسجيل الانصراف</button>`;
+ const btns=open?bOut('')+(canIn?bIn('o'):''):canIn?bIn(''):inn&&!out?bOut(''):'';
  M(ab+`<div class="card hero"><h3>حالتي اليوم</h3>
-  <div class="big">${t?`<span class="b ${t.status}">${ST[t.status]||t.status}</span>`:'لم يُسجَّل حضور بعد'}</div>
-  <p class="mut">${inn?'الدخول '+ft(inn):''} ${out?'· الانصراف '+ft(out):''} ${t?.late_minutes?'· تأخير '+t.late_minutes+' دقيقة':''}</p>
+  <div class="big">${msg}</div>
+  <p class="mut">${note}</p>
   ${open?`<p><span class="b pending">دوام مفتوح من ${fd(open.work_date)} · الدخول ${ft(open.check_in_at)}</span></p>`:''}
-  <div class="acts"><button ${inn?'disabled':''} onclick="run(checkIn)">تسجيل الحضور</button>
-  <button class="o" ${open||(inn&&!out)?'':'disabled'} onclick="run(checkOut)">تسجيل الانصراف</button></div></div>
+  <div class="acts">${btns}</div></div>
   <div class="card"><h3>آخر 7 أيام</h3>${d.map(r=>`<div class="row"><span>${fd(r.work_date)}</span>
   <span class="mut">${ft(r.check_in_at)} ${r.check_out_at?'← '+ft(r.check_out_at):''}</span>
   <span class="acts"><span class="b ${r.status}">${ST[r.status]||r.status}</span>${cr===null?'':`<button class="o s" onclick="corrOpen('${r.id}')">تصحيح</button>`}</span></div>`).join('')||'<p class="mut">لا توجد سجلات</p>'}</div><div id="corrbox"></div>${corrCard((cr||[]).filter(c=>c.mine))}`);
 }
-async function checkIn(){const c=await pos();await call('check_in',{_lat:c?.latitude??null,_lng:c?.longitude??null,_method:'gps'});toast('تم تسجيل الحضور');go('today')}
-async function checkOut(){const c=await pos();await call('check_out',{_lat:c?.latitude??null,_lng:c?.longitude??null});toast('تم تسجيل الانصراف');go('today')}
+async function checkIn(){const c=await pos();await call('check_in',{_lat:c?.latitude??null,_lng:c?.longitude??null,_method:'gps'});toast('تم تسجيل الحضور')}
+async function checkOut(){const c=await pos();await call('check_out',{_lat:c?.latitude??null,_lng:c?.longitude??null});toast('تم تسجيل الانصراف')}
+/* زر واحد: بيتعطل أثناء التسجيل، والشاشة بتتحدث حتى لو فشل */
+async function att(b,fn){
+ if(att.busy)return;att.busy=true;const txt=b.textContent;b.disabled=true;b.textContent='جاري التسجيل…';
+ try{await Promise.race([fn(),new Promise((_,no)=>setTimeout(()=>no(new Error('الاتصال بطيء. تأكد من الإنترنت وجرّب مرة تانية')),20000))])}
+ catch(e){toast(e.message||String(e),1)}
+ finally{att.busy=false;b.disabled=false;b.textContent=txt;if(tab==='today')go('today')}
+}
 
 /* ---------- إجازات وأذونات ---------- */
 async function vReq(){
@@ -747,19 +763,36 @@ async function vRc(){
  ch=sb.channel('rc').on('postgres_changes',{event:'*',schema:'public',table:'rollcall_entries'},()=>{if(tab==='rc')run(rcShow)}).subscribe();
  await rcShow();
 }
+let rcWait=[],rcPresentIn=[];
 async function rcShow(){
  const s=await q(sb.from('rollcall_sessions').select('*').eq('department_id',rcDept).eq('session_date',today()).order('opened_at',{ascending:false}).limit(1).maybeSingle());
  if(!s)return $('#rcbox').innerHTML='<p class="mut">لا توجد جلسة تفقد اليوم لهذا القسم.</p>';
  const en=await q(sb.from('rollcall_entries').select('id,resident_id,mark,profiles:residents(profile:profiles!residents_profile_id_fkey(full_name_ar))').eq('session_id',s.id));
  const open=s.status!=='closed',pend=en.filter(e=>!e.mark).length;
+ /* وقت تسجيل الدخول من الحضور، ليشوفه المتفقِّد قبل ما يعلّم */
+ let inAt={};
+ if(open&&en.length)try{const a=await q(sb.from('attendance_records').select('resident_id,check_in_at').eq('work_date',s.session_date).in('resident_id',en.map(e=>e.resident_id)));a.forEach(x=>{if(x.check_in_at)inAt[x.resident_id]=x.check_in_at})}catch(e){}
+ rcWait=en.filter(e=>!e.mark).map(e=>e.resident_id);rcPresentIn=rcWait.filter(r=>inAt[r]);
  /* غير المتفقَّدين أولاً، والمسجَّلين بأسفل القائمة، وكل مجموعة أبجدياً */
  const nm=e=>e.profiles?.profile?.full_name_ar||'';
  en.sort((a,b)=>!!a.mark-!!b.mark||nm(a).localeCompare(nm(b),'ar'));
- $('#rcbox').innerHTML=`<div class="card"><h3>جلسة ${s.type==='morning'?'صباحية':s.type==='evening'?'مسائية':s.type==='night'?'ليلية':'عشوائية'} <span class="b ${open?'pending':'approved'}">${open?'مفتوحة':'مغلقة'}</span></h3>
+ const other=['late','in_surgery','in_consultation','excused'];
+ const row=e=>{const a=`'${s.id}','${e.resident_id}'`,o=other.includes(e.mark);
+  return `<div class="row"><span><b>${E(nm(e)||'—')}</b>${inAt[e.resident_id]?`<br><span class="mut">سجّل دخول ${ft(inAt[e.resident_id])}</span>`:''}</span>
+  <span class="chips acts">${['present','absent'].map(k=>`<button class="${e.mark===k?'on':''}" ${open?'':'disabled'} onclick="run(()=>rcMark(${a},'${k}'))">${MK[k]}</button>`).join('')}
+  <select class="rcsel${o?' on':''}" aria-label="حالة أخرى" ${open?'':'disabled'} onchange="if(this.value)run(()=>rcMark(${a},this.value))"><option value="">غير ذلك…</option>${other.map(k=>`<option value="${k}" ${e.mark===k?'selected':''}>${MK[k]}</option>`).join('')}</select></span></div>`};
+ $('#rcbox').innerHTML=`<div class="card"><h3>جلسة ${({morning:'صباحية',evening:'مسائية',night:'ليلية',random:'عشوائية'})[s.type]||''} <span class="b ${open?'pending':'approved'}">${open?'مفتوحة':'مغلقة'}</span></h3>
  <p class="mut">${en.length-pend} من ${en.length} تم تفقدهم</p>
- ${en.map((e,i)=>`${e.mark&&(!i||!en[i-1].mark)?'<p class="mut" style="margin:14px 0 4px">تم تفقدهم</p>':''}<div class="row"><b>${E(e.profiles?.profile?.full_name_ar||'—')}</b>
-  <span class="chips acts">${Object.entries(MK).map(([k,l])=>`<button class="${e.mark===k?'on':''}" ${open?'':'disabled'} onclick="run(()=>rcMark('${s.id}','${e.resident_id}','${k}'))">${l}</button>`).join('')}</span></div>`).join('')}
+ ${open&&pend?`<div class="acts" style="margin-bottom:10px">${rcPresentIn.length?`<button class="s" onclick="run(()=>rcBulk('${s.id}',rcPresentIn))">اللي سجّلوا دخول حاضرين (${rcPresentIn.length})</button>`:''}<button class="o s" onclick="run(()=>rcBulk('${s.id}',rcWait))">كل الباقي حاضرين (${pend})</button></div>`:''}
+ ${en.map((e,i)=>`${e.mark&&(!i||!en[i-1].mark)?'<p class="mut" style="margin:14px 0 4px">تم تفقدهم</p>':''}${row(e)}`).join('')}
  ${open?`<br><div class="acts"><button onclick="run(()=>rcQr('${s.id}'))">عرض QR للحضور</button><button class="o" onclick="run(()=>rcClose('${s.id}',${pend}))">إغلاق الجلسة</button></div>`:''}</div>`;
+}
+async function rcBulk(s,ids){
+ if(rcBulk.busy||!ids.length||!confirm(`تعليم ${ids.length} مقيم "حاضر"؟`))return;
+ rcBulk.busy=true;const list=ids.slice();let bad=0;
+ try{for(let i=0;i<list.length;i+=6){const r=await Promise.allSettled(list.slice(i,i+6).map(id=>call('mark_rollcall',{_session_id:s,_resident_id:id,_mark:'present'})));bad+=r.filter(x=>x.status==='rejected').length}}
+ finally{rcBulk.busy=false}
+ toast(bad?`تعذّر تعليم ${bad}، جرّب مرة تانية`:'تم',bad);await rcShow();
 }
 async function rcOpen(){await call('open_rollcall',{_department_id:rcDept,_type:$('#rtype').value});toast('تم فتح الجلسة');await rcShow()}
 async function rcMark(s,r,m){await call('mark_rollcall',{_session_id:s,_resident_id:r,_mark:m});await rcShow()}
@@ -1227,7 +1260,7 @@ function go(t){
  $('#ttl').textContent=(TABS.find(x=>x[0]===t)||[])[1]||'';
  M('<div class="sk"></div><div class="sk" style="height:150px"></div><div class="sk"></div>');
  window.scrollTo({top:0});
- run(()=>({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,rep:vRep,exp:vExp,sug:vSug})[t]());
+ run(async()=>{try{await ({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,rep:vRep,exp:vExp,sug:vSug})[t]()}catch(e){if(tab===t)M(`<div class="card empty">تعذّر تحميل الصفحة.<br><br><button onclick="go('${t}')">إعادة المحاولة</button></div>`);throw e}});
 }
 
 /* ---------- تصدير البرنامج PDF (طباعة المتصفح: اختر "حفظ كـ PDF") ---------- */
