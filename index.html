@@ -253,7 +253,18 @@ async function boot(){
  roles=r.data||[];res=rs.data;swapAppr=!!ap.data;uname=p.data?.full_name_ar||me.email;
  shell();go('today');if(roles.length||swapAppr)getDeps().catch(()=>{});if(me.user_metadata?.must_change_password)setTimeout(()=>chPw(true),400);
 }
-async function logout(){clearInterval(bellT);if(chN){sb.removeChannel(chN);chN=null}await sb.auth.signOut();boot()}
+async function logout(){
+ clearInterval(bellT);
+ try{if(chN){sb.removeChannel(chN);chN=null}}catch{}
+ /* إلغاء الجلسة بالسيرفر بدون انتظار (keepalive ليكمل حتى لو انعمل reload) */
+ try{const {data:{session}}=await sb.auth.getSession(),c=cfg();
+  if(session&&c)fetch(c.url+'/auth/v1/logout?scope=local',{method:'POST',keepalive:true,headers:{apikey:c.key,Authorization:'Bearer '+session.access_token}}).catch(()=>{})}catch{}
+ /* حذف الجلسة محلياً: ما بيحتاج إنترنت، وما بيعلق حتى لو فشل الطلب */
+ try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,2500))])}catch{}
+ try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)||k.startsWith('supabase.auth')).forEach(k=>localStorage.removeItem(k))}catch{}
+ try{sessionStorage.clear()}catch{}
+ location.reload();
+}
 /* ---------- الاقتراحات ---------- */
 async function vSug(){
  const adm=isAdmin(),mgr=adm||has('department_head');
@@ -1203,7 +1214,7 @@ function shell(){
  <button class="usr" onclick="userToggle()" aria-label="حسابي"><span class="av">${E([...uname.trim()][0]||'؟')}</span></button></div></header>
  <div id="mega" class="mega" hidden onclick="if(event.target===this)closePop()"></div>
  <div id="umenu" class="umenu" hidden><div class="who"><span class="av">${E([...uname.trim()][0]||'؟')}</span><div><b>${E(uname)}</b><small>${RN[top]||'مقيم'}</small></div></div>
-  <button class="o s" onclick="closePop();run(chPw)">تغيير كلمة المرور</button><button class="d s" onclick="if(confirm('تسجيل الخروج؟'))run(logout)">تسجيل الخروج</button></div>
+  <button class="o s" onclick="closePop();run(chPw)">تغيير كلمة المرور</button><button class="d s" onclick="run(logout)">تسجيل الخروج</button></div>
  <div id="bellp" class="card" style="display:none;position:fixed;top:72px;inset-inline-end:16px;width:min(380px,92vw);max-height:70vh;overflow:auto;z-index:60;box-shadow:0 24px 60px -18px rgba(14,19,48,.45)"></div>
  <div class="content"><div class="top"><div><h1 id="ttl"></h1><span class="mut" id="dt"></span></div></div><main id="main"></main></div>`;
  $('#dt').textContent=new Date().toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
