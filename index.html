@@ -172,9 +172,10 @@ dialog::backdrop{background:rgba(10,43,41,.66)}
 #pr{display:none}
 @media print{body.pp #app,body.pp #t,body.pp dialog{display:none!important}body.pp{background:#fff!important}body.pp #pr{display:block!important;background:#fff}#pr,#pr *{color:#000!important}#pr h2{margin:0 0 2px;font-size:20px}#pr p{margin:0 0 8px;font-size:12px}#pr table{width:100%;font-size:10.5px;border-collapse:collapse}#pr th,#pr td{border:1px solid #888;padding:3px 6px;white-space:normal;text-align:center}#pr th{background:#e8e8e8!important}#pr tr{break-inside:avoid}#pr thead{display:table-header-group}#pr small{font-size:8.5px}#pr .ft{margin-top:8px;font-size:9px}}
 .rcrow{flex-wrap:nowrap}.rcrow>span:first-child{min-width:0}.rcrow .acts{flex-wrap:nowrap}
-button.rcb{min-width:92px;padding:9px 14px;box-shadow:none}
+button.rcb{min-width:78px;padding:9px 14px;box-shadow:none}
 button.rcb.yes{background:var(--okl);color:var(--ok)}button.rcb.no{background:var(--bad);color:#fff}button.rcb.oth{background:var(--warnl);color:var(--warn)}
-select.rcmore{width:46px;padding:6px;text-align:center;appearance:none;-webkit-appearance:none;background-image:none}
+button.rcmore{white-space:nowrap}
+.rcopts{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}
 .rcfoot{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
 </style>
 </head>
@@ -756,7 +757,7 @@ async function dec(t,id,d){
 
 /* ---------- التفقد ---------- */
 /* الكل حاضر افتراضياً: المتفقِّد يضغط على الغائبين فقط ثم يحفظ مرة واحدة */
-let rcDept=null,rcS=null,rcEn=[],rcInfo={},rcSel={},rcSid=null,rcBusy=false;
+let rcDept=null,rcS=null,rcEn=[],rcInfo={},rcSel={},rcSid=null,rcBusy=false,rcOpenRow=null;
 const RCT={morning:'صباحي',evening:'مسائي',night:'ليلي',random:'عشوائي'};
 async function vRc(){
  let deps=await getDeps();
@@ -801,13 +802,14 @@ function rcDraw(){
   ${rcEn.map(e=>{const m=rcMarkOf(e),i=rcInfo[e.resident_id],id=`'${e.resident_id}'`;
    return `<div class="row rcrow"><span><b>${E(rcName(e))}</b>${i?.check_in_at?`<br><span class="mut">سجّل دخوله ${ft(i.check_in_at)}</span>`:''}</span>
    <span class="acts"><button class="rcb ${m==='absent'?'no':m==='present'?'yes':'oth'}" onclick="rcTap(${id})">${MK[m]}</button>
-   <select class="rcmore" aria-label="حالة أخرى" onchange="rcPick(${id},this.value)"><option value="">⋯</option>${Object.entries(MK).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></span></div>`}).join('')}
+   <button class="o s rcmore" aria-expanded="${rcOpenRow===e.resident_id}" onclick="rcMore(${id})">حالة أخرى</button></span></div>${rcOpenRow===e.resident_id?`<div class="rcopts">${['late','in_surgery','in_consultation','excused'].map(k=>`<button class="o s" onclick="rcPick(${id},'${k}')">${MK[k]}</button>`).join('')}</div>`:''}`}).join('')}
   <div class="rcfoot"><p><b>حاضر ${pres}</b> · غائب ${abs}${rest?' · حالات أخرى '+rest:''}</p>
    <button style="width:100%;padding:14px" ${rcBusy?'disabled':''} onclick="run(rcSave)">${rcBusy?'جاري الحفظ…':'حفظ التفقد'}</button>
    <p style="text-align:center;margin:10px 0 0"><button class="o s" onclick="run(()=>rcQr('${s.id}'))">عرض رمز QR</button></p></div></div>`;
 }
 function rcTap(r){const e=rcEn.find(x=>x.resident_id===r);rcSel[r]=rcMarkOf(e)==='present'?'absent':'present';rcDraw()}
-function rcPick(r,m){if(m){rcSel[r]=m;rcDraw()}}
+function rcMore(r){rcOpenRow=rcOpenRow===r?null:r;rcDraw()}
+function rcPick(r,m){rcSel[r]=m;rcOpenRow=null;rcDraw()}
 async function rcOpen(){await call('open_rollcall',{_department_id:rcDept,_type:$('#rtype').value});await rcShow()}
 async function rcSave(){
  if(rcBusy)return;
