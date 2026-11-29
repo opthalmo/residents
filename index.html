@@ -569,7 +569,7 @@ async function bellRefresh(full){
 function bellDraw(){
  const p=$('#bellp');if(!p)return;
  p.innerHTML=`<div class="acts" style="justify-content:space-between;margin-bottom:8px"><b>الإشعارات</b>${bellU?`<button class="o s" onclick="run(bellAll)">تعليم الكل كمقروء</button>`:''}</div>`+
-  pushRow()+`<div class="acts" style="margin-bottom:8px"><button class="o s" onclick="event.stopPropagation();sndToggle()">${sndOn()?'🔔 الصوت مفعّل':'🔕 الصوت متوقف'}</button><button class="o s" onclick="event.stopPropagation();sndUnlock();sndPlay()">تجربة النغمة</button></div>`+
+  pushRow()+`<div class="acts" style="margin-bottom:8px"><button class="o s" onclick="event.stopPropagation();sndToggle()">${sndOn()?'🔔 الصوت مفعّل':'🔕 الصوت متوقف'}</button></div>`+
   (bellN.map(n=>`<div class="row" style="cursor:pointer;${n.read_at?'opacity:.65':''}" onclick="run(()=>bellOpen('${n.id}'))"><span>${n.read_at?'':'<b style="color:var(--teal2)">● </b>'}<b>${E(n.title)}</b>${n.body?`<br><span class="mut">${E(n.body)}</span>`:''}<br><span class="mut" style="font-size:12px">${fdt(n.created_at)}</span></span></div>`).join('')||'<p class="mut">لا توجد إشعارات</p>');
 }
 function bellToggle(){
