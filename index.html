@@ -16,6 +16,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ESH">
+<link rel="preconnect" href="https://qyvqxeaidiqwhzfpafnx.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -156,8 +158,8 @@ dialog::backdrop{background:rgba(10,43,41,.66)}
 @keyframes fade{from{opacity:0}}@keyframes drop{from{opacity:0;transform:translateY(-12px) scale(.98)}}
 @keyframes up{from{opacity:0;transform:translate(-50%,12px)}}@keyframes sh{to{background-position:-200% 0}}
 @keyframes pulse{to{stroke-dashoffset:-1480}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}
-#main>*{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
-#main>*:nth-child(2){animation-delay:.05s}#main>*:nth-child(3){animation-delay:.1s}#main>*:nth-child(n+4){animation-delay:.15s}
+#main>*{animation:rise .2s ease-out both}
+#main.still>*{animation:none}#main[inert]{opacity:.7}
 @media(max-width:900px){
 .dock{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;margin:0;justify-content:space-between;padding:6px;border-radius:28px;background:color-mix(in srgb,var(--sf) 97%,transparent);box-shadow:0 20px 50px -14px rgba(10,43,41,.4);z-index:40}
 .dock button{flex-direction:column;gap:3px;padding:9px 4px;font-size:10.5px;flex:1;min-width:0;border-radius:22px}
@@ -208,7 +210,7 @@ function toast(m,bad){const t=$('#t');t.textContent=m;t.className=bad?'bad':'';t
 async function run(f){try{await f()}catch(e){toast(e.message||String(e),1)}}
 async function call(n,a){const {data,error}=await sb.rpc(n,a||{});if(error)throw error;return data}
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
-const M=h=>$('#main').innerHTML=h;
+const M=h=>{const m=$('#main');m.inert=false;m.innerHTML=h};
 /* ضع بيانات مشروعك هنا مرة وحدة (مفتاح anon public فقط) لتخطي شاشة الربط */
 const PRESET={url:'https://qyvqxeaidiqwhzfpafnx.supabase.co',key:'sb_publishable_7212AH9Oc8V8rMopvFpvWA_A96lJFdD'};
 const cfg=()=>PRESET.url&&PRESET.key?PRESET:JSON.parse(localStorage.getItem('rms')||'null');
@@ -257,14 +259,27 @@ async function boot(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session)return login();
  me=session.user;
- const [r,rs,p,ap]=await Promise.all([
-  sb.from('user_roles').select('role,department_id').eq('user_id',me.id),
-  sb.from('residents').select('id,department_id,training_year,status').eq('profile_id',me.id).maybeSingle(),
-  sb.from('profiles').select('full_name_ar').eq('id',me.id).maybeSingle(),
-  sb.from('swap_approvers').select('user_id').eq('user_id',me.id).maybeSingle()]);
- if(rs.error)setTimeout(()=>toast('تعذّر قراءة سجل المقيم: '+rs.error.message,1),500);
- roles=r.data||[];res=rs.data;swapAppr=!!ap.data;uname=p.data?.full_name_ar||me.email;
- shell();go('today');if(roles.length||swapAppr)getDeps().catch(()=>{});if(me.user_metadata?.must_change_password)setTimeout(()=>chPw(true),400);
+ /* نفتح الواجهة فوراً من آخر بيانات محفوظة، ونتأكد منها بالخلفية (الصلاحيات الفعلية يفرضها السيرفر) */
+ let saved=null;try{const x=JSON.parse(localStorage.getItem('rms-me'));if(x&&x.id===me.id)saved=x}catch{}
+ const start=()=>{shell();go('today');if(roles.length||swapAppr)getDeps().catch(()=>{});if(me.user_metadata?.must_change_password)setTimeout(()=>chPw(true),400)};
+ if(saved){({roles,res,swapAppr,uname}=saved);start()}
+ const load=async()=>{
+  const [r,rs,p,ap]=await Promise.all([
+   sb.from('user_roles').select('role,department_id').eq('user_id',me.id),
+   sb.from('residents').select('id,department_id,training_year,status').eq('profile_id',me.id).maybeSingle(),
+   sb.from('profiles').select('full_name_ar').eq('id',me.id).maybeSingle(),
+   sb.from('swap_approvers').select('user_id').eq('user_id',me.id).maybeSingle()]);
+  const ok=!(r.error||rs.error||p.error||ap.error);
+  if(saved&&!ok)return;
+  if(rs.error)setTimeout(()=>toast('تعذّر قراءة سجل المقيم: '+rs.error.message,1),500);
+  const key=x=>String(x.role)+x.department_id;
+  const now={id:me.id,roles:(r.data||[]).sort((x,y)=>key(x).localeCompare(key(y))),res:rs.data,swapAppr:!!ap.data,uname:p.data?.full_name_ar||me.email};
+  let stored=false;
+  if(ok)try{localStorage.setItem('rms-me',JSON.stringify(now));stored=true}catch{}
+  if(saved){if(stored&&JSON.stringify(now)!==JSON.stringify(saved))location.reload();return}
+  ({roles,res,swapAppr,uname}=now);start();
+ };
+ if(saved)load().catch(()=>{});else await load();
 }
 async function logout(){
  clearInterval(bellT);
@@ -277,7 +292,7 @@ async function logout(){
  /* حذف الجلسة محلياً: ما بيحتاج إنترنت، وما بيعلق حتى لو فشل الطلب */
  try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,2500))])}catch{}
  try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)||k.startsWith('supabase.auth')).forEach(k=>localStorage.removeItem(k))}catch{}
- try{sessionStorage.clear()}catch{}
+ try{sessionStorage.clear();localStorage.removeItem('rms-me')}catch{}
  location.reload();
 }
 /* ---------- الاقتراحات ---------- */
@@ -372,10 +387,12 @@ const pos=()=>new Promise(r=>{if(!navigator.geolocation)return r(null);const t=s
  navigator.geolocation.getCurrentPosition(p=>end(p.coords),()=>end(null),{timeout:5000,maximumAge:60000,enableHighAccuracy:true})});
 let _deps=null,_depsT=0;
 const getDeps=async()=>{if(!_deps||Date.now()-_depsT>3e5){_deps=await q(sb.from('departments').select('id,name_ar').eq('is_active',true).order('name_ar'));_depsT=Date.now()}return _deps.slice()};
+let lastAn={top:'',bottom:''},lastAb='';
 async function vToday(){
  const abP=canAbs()?absToday():Promise.resolve(''),anP=annHome();
- if(!res){const [ab,an]=await Promise.all([abP,anP]),h=an.top+ab+an.bottom;return h?M(h):noRes()}
- const [ab,an,d,cr]=await Promise.all([abP,anP,q(sb.from('attendance_records').select('*').eq('resident_id',res.id).order('work_date',{ascending:false}).limit(7)),Promise.resolve(call('corrections_list',{_only_pending:false})).catch(()=>null)]);
+ if(!res){const [ab,an]=await Promise.all([abP,anP]),h=an.top+ab+an.bottom;if(tab!=='today')return;return h?M(h):noRes()}
+ const [d,cr]=await Promise.all([q(sb.from('attendance_records').select('*').eq('resident_id',res.id).order('work_date',{ascending:false}).limit(7)),Promise.resolve(call('corrections_list',{_only_pending:false})).catch(()=>null)]);
+ if(tab!=='today')return;
  vtRows=d;
  const t=d.find(r=>r.work_date===today());
  /* مناوبة ليلية: سجل بدأ قبل اليوم (خلال 36 ساعة) ولسا بلا انصراف */
@@ -386,14 +403,16 @@ async function vToday(){
  const note=[inn?'الدخول '+ft(inn):'',out?'الانصراف '+ft(out):'',t?.late_minutes?'تأخير '+t.late_minutes+' دقيقة':'',!inn&&t?.status==='on_shift'?'لديك مناوبة اليوم':'',!inn&&t?.status==='absent'?'مسجّل غياب، ويمكنك تسجيل حضورك':''].filter(Boolean).join(' · ');
  const bIn=c=>`<button class="${c}" onclick="att(this,checkIn)">تسجيل الحضور</button>`,bOut=c=>`<button class="${c}" onclick="att(this,checkOut)">تسجيل الانصراف</button>`;
  const btns=open?bOut('')+(canIn?bIn('o'):''):canIn?bIn(''):inn&&!out?bOut(''):'';
- M(an.top+ab+`<div class="card hero"><h3>حالتي اليوم</h3>
+ M(`<div id="td-top">${lastAn.top}</div><div id="td-ab">${lastAb}</div><div class="card hero"><h3>حالتي اليوم</h3>
   <div class="big">${msg}</div>
   <p class="mut">${note}</p>
   ${open?`<p><span class="b pending">دوام مفتوح من ${fd(open.work_date)} · الدخول ${ft(open.check_in_at)}</span></p>`:''}
-  <div class="acts">${btns}</div></div>${an.bottom}
+  <div class="acts">${btns}</div></div><div id="td-bot">${lastAn.bottom}</div>
   <div class="card"><h3>آخر 7 أيام</h3>${d.map(r=>`<div class="row"><span>${fd(r.work_date)}</span>
   <span class="mut">${ft(r.check_in_at)} ${r.check_out_at?'← '+ft(r.check_out_at):''}</span>
   <span class="acts"><span class="b ${r.status}">${ST[r.status]||r.status}</span>${cr===null?'':`<button class="o s" onclick="corrOpen('${r.id}')">تصحيح</button>`}</span></div>`).join('')||'<p class="mut">لا توجد سجلات</p>'}</div><div id="corrbox"></div>${corrCard((cr||[]).filter(c=>c.mine))}`);
+ const top=$('#td-top'),mid=$('#td-ab'),bot=$('#td-bot');
+ await Promise.all([anP.then(an=>{lastAn=an;top.innerHTML=an.top;bot.innerHTML=an.bottom}),abP.then(ab=>{lastAb=ab;mid.innerHTML=ab})]);
 }
 async function checkIn(){const c=await pos();await call('check_in',{_lat:c?.latitude??null,_lng:c?.longitude??null,_method:'gps'});toast('تم تسجيل الحضور')}
 async function checkOut(){const c=await pos();await call('check_out',{_lat:c?.latitude??null,_lng:c?.longitude??null});toast('تم تسجيل الانصراف')}
@@ -577,9 +596,7 @@ function sndPlay(){
 }
 function sndAlert(n){if(sndOn()){sndPlay();try{navigator.vibrate?.([120,60,120,60,250])}catch(e){}}toast('🔔 '+n.title)}
 function sndToggle(){try{localStorage.setItem('rms-sound',sndOn()?'off':'on')}catch(e){}if(sndOn()){sndUnlock();sndPlay()}bellDraw()}
-async function bellNew(){
- const {data,error}=await sb.from('notifications').select('title,created_at').eq('user_id',me.id).is('read_at',null).order('created_at',{ascending:false}).limit(1);
- if(error)return;
+function bellNew(data){
  const n=data?.[0],at=n?Date.parse(n.created_at):0;
  if(bellFor!==me.id){bellFor=me.id;bellSeen=at;return}
  if(at>bellSeen){bellSeen=at;sndAlert(n)}
@@ -618,10 +635,11 @@ document.addEventListener('click',e=>{const p=$('#bellp');if(p&&p.style.display=
 async function bellRefresh(full){
  if(!me)return;
  try{
-  const {count}=await sb.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',me.id).is('read_at',null);
+  const {data:newest,count,error}=await sb.from('notifications').select('title,created_at',{count:'exact'}).eq('user_id',me.id).is('read_at',null).order('created_at',{ascending:false}).limit(1);
+  if(error)return;
   bellU=count||0;const b=$('#bellc');
   if(b){b.textContent=bellU>99?'99+':bellU;b.style.display=bellU?'flex':'none'}
-  await bellNew();
+  bellNew(newest);
   if(full||$('#bellp')?.style.display==='block'){
    const {data}=await sb.from('notifications').select('*').eq('user_id',me.id).order('created_at',{ascending:false}).limit(25);
    bellN=data||[];bellDraw();
@@ -1739,12 +1757,16 @@ function shell(){
  if(chN)sb.removeChannel(chN);
  chN=sb.channel('nt').on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+me.id},()=>bellRefresh()).subscribe();
 }
+const seen={};let navSeq=0;
 function go(t){
+ const n=++navSeq,old=seen[t];
  tab=t;closePop();dockRender();
  $('#ttl').textContent=(TABS.find(x=>x[0]===t)||[])[1]||'';
- M('<div class="sk"></div><div class="sk" style="height:150px"></div><div class="sk"></div>');
+ $('#main').classList.toggle('still',!!old);
+ M(old||'<div class="sk"></div><div class="sk" style="height:150px"></div><div class="sk"></div>');
+ if(old)$('#main').inert=true;
  window.scrollTo({top:0});
- run(async()=>{try{await ({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,imp:vImp,gen:vGen,rep:vRep,exp:vExp,sug:vSug,ann:vAnn})[t]()}catch(e){if(tab===t)M(`<div class="card empty">تعذّر تحميل الصفحة.<br><br><button onclick="go('${t}')">إعادة المحاولة</button></div>`);throw e}});
+ run(async()=>{try{await ({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,imp:vImp,gen:vGen,rep:vRep,exp:vExp,sug:vSug,ann:vAnn})[t]();if(n===navSeq&&!['gen','imp'].includes(t)&&!$('#main').inert)seen[t]=$('#main').innerHTML}catch(e){if(tab===t)M(`<div class="card empty">تعذّر تحميل الصفحة.<br><br><button onclick="go('${t}')">إعادة المحاولة</button></div>`);throw e}});
 }
 
 /* ---------- تصدير البرنامج PDF (طباعة المتصفح: اختر "حفظ كـ PDF") ---------- */
