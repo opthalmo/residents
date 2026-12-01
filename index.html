@@ -1030,7 +1030,7 @@ function impDraw(){
   <p>المناوبات في الملف: <b>${IMP.items.length}</b> · جاهزة للرفع: <b>${todo.length}</b>${same?` · موجودة مسبقاً: <b>${same}</b>`:''}${missing?` · بلا مطابقة: <b>${missing}</b>`:''}</p>
   <p class="mut">الأعمدة المقروءة: ${IMP.cols.map(E).join('، ')}${IMP.ignored.length?`<br>أعمدة متجاهلة: ${IMP.ignored.map(E).join('، ')}`:''}</p>
   ${IMP.have.length?`<p><span class="b pending">يوجد ${IMP.have.length} مناوبة مسجلة لهذا الشهر. الرفع يضيف الناقص فقط ولا يحذف شيئاً.</span></p>`:''}
-  ${past?`<p><span class="b pending">${past} مناوبة بتاريخ سابق لن يقبلها النظام.</span></p>`:''}</div>
+  ${past?`<p><span class="b approved">${past} مناوبة بتاريخ سابق، سيقبلها النظام.</span></p>`:''}</div>
  ${check.length?`<div class="card"><h3>راجع هذه الأسماء</h3><p class="mut">كتابتها في الملف تختلف عن النظام. اختر المقيم الصحيح.</p>
   ${check.map(([n,m],i)=>`<label>${E(n)}</label><select onchange="impPick(${i},this.value)"><option value="">— لا ترفع هذا الاسم —</option>${IMP.people.map(p=>`<option value="${p.id}" ${p.id===m.id?'selected':''}>${E(p.name)}</option>`).join('')}</select>`).join('')}</div>`:''}
  <div class="card"><button style="width:100%;padding:14px" ${todo.length&&!impBusy?'':'disabled'} onclick="run(impSend)">${impBusy?'جاري الرفع…':`رفع ${todo.length} مناوبة`}</button></div>`;
