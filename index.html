@@ -22,6 +22,32 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"></noscript>
+<script>
+/* فحص السرعة: يعمل فقط عند فتح الرابط مع ?speed — يعرض اسم كل طلب ومدته، بدون أي بيانات */
+if(/[?&]speed\b/.test(location.search))(()=>{
+ const rows=[],real=window.fetch.bind(window);let box,pre;
+ const sec=ms=>(ms/1000).toFixed(2)+' s';
+ const text=()=>{
+  const nav=performance.getEntriesByType('navigation')[0],lib=performance.getEntriesByType('resource').find(e=>e.name.includes('supabase.min.js'));
+  return ['page  '+(nav?sec(nav.responseEnd):'?'),'library  '+(lib?sec(lib.duration):'?'),...rows.map(r=>(r.ms==null?'...':sec(r.ms))+'  '+r.name+(r.st&&r.st>=400?'  ERROR '+r.st:'')+'  (@'+sec(r.at)+')')].join('\n')};
+ const draw=()=>{
+  if(!document.body)return;
+  if(!box){
+   box=document.createElement('div');box.dir='ltr';
+   box.style.cssText='position:fixed;left:8px;right:8px;top:8px;max-height:55vh;overflow:auto;z-index:99999;background:#000d;color:#fff;border-radius:12px;padding:10px;font:12px/1.6 monospace;text-align:left';
+   const h=document.createElement('div');h.textContent='فحص السرعة  ✕';h.dir='rtl';h.style.cssText='cursor:pointer;font-weight:700;padding:4px';h.onclick=()=>{pre.hidden=!pre.hidden;h.textContent=pre.hidden?'فحص السرعة (إظهار)':'فحص السرعة  ✕'};
+   pre=document.createElement('div');pre.style.whiteSpace='pre-wrap';box.append(h,pre);document.body.append(box);
+  }
+  pre.textContent=text();
+ };
+ window.fetch=async(input,init)=>{
+  const url=new URL(input.url||input,location.href),r={name:((init&&init.method)||input.method||'GET')+' '+url.pathname.replace(/^\/(rest|auth|storage|functions)\/v1\//,'$1/'),at:performance.now(),ms:null};
+  rows.push(r);draw();
+  try{const res=await real(input,init);r.st=res.status;return res}catch(e){r.st=999;throw e}finally{r.ms=performance.now()-r.at;draw()}
+ };
+ addEventListener('load',draw);
+})();
+</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#f3f7f6;--sf:#fff;--fill:#e9f1f0;--ink:#0a2b29;--mut:#587371;--line:#dbe8e6;--teal:#0b6e6b;--teal2:#085350;--tl:#e0f1ef;--on:#fff;--acc:#0f9d8a;--hero:#0a2b29;--bad:#d62f3f;--badl:#fde7e9;--ok:#138a52;--okl:#dff5e9;--warn:#a85a00;--warnl:#fdf0d5;--r:20px;--bar:66px}
@@ -964,7 +990,7 @@ async function vImp(){
  if(!deps.length)return M('<div class="card">لا توجد أقسام تديرها.</div>');
  impDept=deps.some(d=>d.id===impDept)?impDept:deps[0].id;IMP=null;
  M(`<div class="card"><h3>رفع برنامج الشهر</h3>
-  <p class="mut">ملف Excel (‎.xlsx) فيه عمود «التاريخ»، وعمود لكل مناوبة بنفس اسمها في النظام، وبداخله اسم المقيم. لن يُرفع شيء قبل أن تراجع وتؤكد.</p>
+  <p class="mut">ملف Excel (‎.xlsx) فيه عمود «التاريخ»، وعمود لكل مناوبة بنفس اسمها في النظام، وبداخله اسم المقيم. لن يُرفع شيء قبل أن تراجع وتؤكد.<br><b>الرفع يتجاوز قواعد المناوبات</b> (الراحة، الأيام المتتالية، الإجازات، التاريخ السابق). يُرفض فقط التداخل بنفس الوقت.</p>
   ${deps.length>1?`<label>القسم</label><select onchange="impDept=this.value;run(vImp)">${deps.map(d=>`<option value="${d.id}" ${d.id===impDept?'selected':''}>${E(d.name_ar)}</option>`).join('')}</select>`:''}
   <label>ملف البرنامج</label><input type="file" accept=".xlsx" onchange="const f=this.files[0];if(f)run(()=>impLoad(f))"></div><div id="impbox"></div>`);
 }
@@ -1023,7 +1049,7 @@ async function impSend(){
  try{
   for(let i=0;i<todo.length;i+=100){
    const part=todo.slice(i,i+100);
-   const r=await call('bulk_assign_month',{_department_id:P.dept,_month:P.month+'-01',_items:part.map(({date,template_id,resident_id})=>({date,template_id,resident_id}))});
+   const r=await call('bulk_import_month',{_department_id:P.dept,_month:P.month+'-01',_items:part.map(({date,template_id,resident_id})=>({date,template_id,resident_id}))});
    ok+=r.assigned;
    r.failed.forEach(f=>{const x=part.find(t=>t.date===f.item.date&&t.template_id===f.item.template_id&&t.resident_id===f.item.resident_id);fails.push({...x,error:f.error})});
   }
