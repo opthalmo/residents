@@ -184,7 +184,7 @@ dialog::backdrop{background:rgba(10,43,41,.66)}
 @keyframes fade{from{opacity:0}}@keyframes drop{from{opacity:0;transform:translateY(-12px) scale(.98)}}
 @keyframes up{from{opacity:0;transform:translate(-50%,12px)}}@keyframes sh{to{background-position:-200% 0}}
 @keyframes pulse{to{stroke-dashoffset:-1480}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}
-#main>*{animation:rise .2s ease-out both}
+#main>*{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
 #main.still>*{animation:none}#main[inert]{opacity:.7}
 @media(max-width:900px){
 .dock{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;margin:0;justify-content:space-between;padding:6px;border-radius:28px;background:color-mix(in srgb,var(--sf) 97%,transparent);box-shadow:0 20px 50px -14px rgba(10,43,41,.4);z-index:40}
@@ -209,6 +209,79 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .grow{flex-wrap:wrap;gap:6px}.grow input{width:130px}.grow input[type=number]{width:70px}
 .gday .gc{margin-bottom:8px}.gday .gl{display:flex;gap:6px;align-items:center}.gday select{flex:1;min-width:0;margin:0}
 .gday .warn select{outline:2px solid var(--warn)}.gday .warn label b{color:var(--warn)}
+</style>
+<style>
+.ab-w{display:flex;flex-direction:column;gap:16px;text-align:center}
+.ab-hero{background:var(--hero);color:#fff;border-radius:22px;padding:28px 20px 26px;position:relative;overflow:hidden}
+.ab-hero::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;inset-block-start:-150px;inset-inline-end:-80px;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 45%,transparent),transparent)}
+.ab-hero>*{position:relative;z-index:1}
+.ab-logo{width:64px;height:64px;margin:0 auto 10px;color:var(--teal);background:#fff;border-radius:18px;display:grid;place-items:center}
+.ab-logo svg{width:44px;height:44px}
+.ab-hero h2{margin:0;font-size:30px;letter-spacing:4px;color:#fff}
+.ab-tag{margin:6px 0 14px;font-size:17px;font-weight:700;color:#9fe9dc}
+.ab-in{margin:0;font-size:15px;line-height:2;color:#e3f3f1}
+.ab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ab-it{background:var(--fill);border-radius:18px;padding:16px;text-align:start;display:flex;flex-direction:column;gap:6px}
+.ab-it i{width:38px;height:38px;border-radius:12px;background:var(--tl);color:var(--teal);display:grid;place-items:center}
+.ab-it i svg{width:20px;height:20px}
+.ab-it b{font-size:15px}.ab-it span{font-size:13px;line-height:1.8;color:var(--mut)}
+.ab-dev{border:1px solid var(--line);border-radius:22px;padding:20px;text-align:start;background:linear-gradient(160deg,var(--tl),var(--sf) 60%)}
+.ab-dt{display:flex;flex-direction:column}
+.ab-dev{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.ab-av{width:56px;height:56px;border-radius:50%;background:var(--teal);color:#fff;font-size:26px;font-weight:700;display:grid;place-items:center;grid-row:span 1}
+.ab-dt small{color:var(--mut);font-size:12px}.ab-dt b{font-size:18px}.ab-dt em{font-style:normal;color:var(--teal);font-size:13px;font-weight:600}
+.ab-dev p{grid-column:1/-1;margin:12px 0 4px;font-size:14.5px;line-height:2}
+.ab-bt{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.ab-bt a{text-decoration:none;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px}
+.ab-wa{background:var(--teal);color:#fff}.ab-tel{border:1px solid var(--line);color:var(--ink);background:var(--sf)}
+.ab-dua{padding:6px 0 2px}
+.ab-dua svg{width:150px;height:14px;fill:var(--acc);stroke:var(--acc);stroke-width:1.2;display:block;margin:0 auto 10px}
+.ab-dua p{margin:0;font-size:22px;font-weight:700;color:var(--teal)}
+.ab-dua span{display:block;margin-top:4px;font-size:13px;color:var(--mut)}
+.ab-card{background:transparent;border:0;padding:0}
+</style>
+<style>
+/* ===== حركات الواجهة (transform/opacity فقط لتبقى خفيفة) ===== */
+@keyframes pop{0%{opacity:0;transform:scale(.9)}60%{transform:scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes ring{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes shine{0%{transform:translateX(120%) skewX(-20deg)}60%,100%{transform:translateX(-220%) skewX(-20deg)}}
+#main>*:nth-child(2){animation-delay:.06s}#main>*:nth-child(3){animation-delay:.12s}#main>*:nth-child(4){animation-delay:.18s}#main>*:nth-child(5){animation-delay:.24s}#main>*:nth-child(n+6){animation-delay:.3s}
+#main.still>*{animation:none!important}
+/* بطاقات */
+.card{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(10,43,41,.35)}.card.hero:hover,.ab-card:hover{transform:none;box-shadow:none}}
+/* صفوف وجداول */
+.row{animation:slideIn .4s cubic-bezier(.2,.8,.2,1) both}
+.row:nth-child(2){animation-delay:.04s}.row:nth-child(3){animation-delay:.08s}.row:nth-child(4){animation-delay:.12s}.row:nth-child(5){animation-delay:.16s}.row:nth-child(6){animation-delay:.2s}.row:nth-child(7){animation-delay:.24s}.row:nth-child(n+8){animation-delay:.28s}
+table tr{animation:fade .5s both}
+/* أزرار */
+button{transition:background .15s,transform .18s cubic-bezier(.3,1.5,.5,1),box-shadow .2s}
+button:active{transform:scale(.94)}
+@media(hover:hover){button:hover{transform:translateY(-1px)}.tile:hover{transform:translateY(-3px)}}
+.tile{transition:transform .2s cubic-bezier(.3,1.5,.5,1),border-color .15s,background .15s}
+/* زر الإجراء الرئيسي في «حالتي اليوم»: حلقة نبض خفيفة */
+.hero .acts button:first-child{position:relative;overflow:visible}
+.hero .acts button:first-child::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--acc);animation:ring 2.4s ease-out infinite;pointer-events:none}
+/* شريط التنقل */
+.dock button{transition:color .2s,background .25s,transform .2s cubic-bezier(.3,1.5,.5,1)}
+.dock button.on svg{animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+.dock button:active{transform:scale(.9)}
+/* القائمة الكاملة */
+.tiles .tile{animation:pop .35s cubic-bezier(.3,1.4,.5,1) both}
+.tiles .tile:nth-child(2){animation-delay:.04s}.tiles .tile:nth-child(3){animation-delay:.08s}.tiles .tile:nth-child(4){animation-delay:.12s}.tiles .tile:nth-child(5){animation-delay:.16s}.tiles .tile:nth-child(6){animation-delay:.2s}.tiles .tile:nth-child(n+7){animation-delay:.24s}
+/* النوافذ والإشعارات */
+dialog[open]{animation:pop .32s cubic-bezier(.3,1.4,.5,1)}
+dialog[open]::backdrop{animation:fade .25s}
+#bellc{animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+/* صفحة حول التطبيق */
+.ab-logo{animation:bob 3.2s ease-in-out infinite}
+.ab-hero::before{content:"";position:absolute;top:0;bottom:0;width:60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:shine 5s ease-in-out infinite;pointer-events:none}
+.ab-it,.ab-dev,.ab-dua{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.ab-it:nth-child(1){animation-delay:.1s}.ab-it:nth-child(2){animation-delay:.18s}.ab-it:nth-child(3){animation-delay:.26s}.ab-it:nth-child(4){animation-delay:.34s}.ab-it:nth-child(5){animation-delay:.42s}.ab-dev{animation-delay:.5s}.ab-dua{animation-delay:.6s}
+.ab-av{animation:pop .6s .55s cubic-bezier(.3,1.5,.5,1) both}
+.ab-it:hover i{transform:rotate(-8deg) scale(1.1)}.ab-it i{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
 </style>
 </head>
 <body>
@@ -1723,23 +1796,27 @@ const authWrap=i=>`<div class="auth"><div class="ab"><svg class="ecg" viewBox="0
 Object.assign(IC,{about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',sug:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>'});
 /* ---------- حول التطبيق ---------- */
 const ABOUT={url:'https://opthalmo.github.io/residents/',
- intro:'ESH نظام عربي بسيط لإدارة أعمال المقيمين في مشفى وبنك العيون الجراحي: الحضور، المناوبات، الإجازات، والتبليغات، كلها بمكان واحد وعلى الموبايل.',
- items:[['الحضور بلمسة','تسجيل الحضور والانصراف بمسح QR أو بزر، وتفقّد سريع للمقيمين.'],['برنامج مناوبات واضح','جدول شهري يظهر لكل مقيم مناوباته، مع طلبات التبديل والموافقات.'],['إجازات وأذونات','تقديم الطلب ومتابعة حالته ورصيدك بدون أوراق.'],['إشعارات فورية','تنبيه بالجلسات والتبديلات والإعلانات حتى والتطبيق مغلق.'],['يعمل كتطبيق','يُثبَّت على الشاشة الرئيسية بدون متجر تطبيقات.']],
- dev:{name:'عبد الرحمن طاطين',role:'طالب طب بشري',text:'صمّمت ESH وطوّرته ليخفّف الورق والتنسيق اليدوي عن المقيمين والإدارة. أي ملاحظة أو فكرة أو مشكلة تواجهك، يسعدني أسمعها منك مباشرة.',phone:'0964758919',wa:'963964758919'}};
-function aboutBody(){const v=ABOUT.dev;return `<p style="font-size:16px;line-height:1.9">${E(ABOUT.intro)}</p>
- <div class="mg"><div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${ABOUT.items.map(([t,d])=>`<div class="tile" style="cursor:default;align-items:flex-start;text-align:start"><b>${E(t)}</b><span class="mut" style="font-size:13px">${E(d)}</span></div>`).join('')}</div></div>
- <div class="tile" style="cursor:default;align-items:flex-start;text-align:start;margin-top:14px;gap:6px"><span class="mut" style="font-size:12px">عن المطوّر</span><b style="font-size:17px">${E(v.name)}</b><span class="mut" style="font-size:13px">${E(v.role)}</span><span style="font-size:14px;line-height:1.8">${E(v.text)}</span>
- <span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><a class="btn s" href="https://wa.me/${v.wa}" target="_blank" rel="noopener" style="text-decoration:none;padding:8px 14px;border-radius:10px;background:var(--teal);color:#fff">واتساب</a><a class="btn s" href="tel:${v.phone}" dir="ltr" style="text-decoration:none;padding:8px 14px;border-radius:10px;border:1px solid var(--line);color:inherit">${v.phone}</a></span></div>`}
+ tag:'وقتك أثمن من أن يضيع بين الأوراق',
+ intro:'وُلد ESH من فكرة بسيطة: أن يكون تنظيم العمل في المشفى أخفّ على من يعملون فيه. الحضور والمناوبات والإجازات والتبليغات، كلها في مكان واحد، وبلمسة واحدة، على هاتفك.',
+ items:[['today','الحضور بلمسة','سجّل حضورك وانصرافك بمسح رمز QR أو بضغطة زر، وتابع التفقّد لحظةً بلحظة.'],['prog','مناوبات واضحة','جدول شهري مرتّب يريك مناوباتك، ويتيح لك طلب التبديل ومتابعة الموافقات.'],['req','إجازات بلا أوراق','قدّم طلبك، وتابع حالته ورصيدك، واعرف القرار فور صدوره.'],['bell','إشعارات فورية','تصلك التنبيهات والإعلانات حتى والتطبيق مغلق.'],['exp','تثبيت بخطوة واحدة','أضفه إلى شاشتك الرئيسية فيعمل كأي تطبيق، دون حاجة إلى متجر.']],
+ dev:{name:'عبد الرحمن محمد طاطين',role:'طالب طب بشري',text:'بدأت هذا المشروع إيماناً بأن وقت الطبيب أثمن من أن يضيع في التنسيق اليدوي. ملاحظاتكم واقتراحاتكم هي ما يرتقي بـ ESH، وأرحّب بها دائماً.',phone:'+963 964 758 919',tel:'+963964758919',wa:'963964758919'},
+ dua:'لا تنسونا من صالح دعائكم'};
+function aboutBody(){const v=ABOUT.dev;return `<div class="ab-w">
+ <div class="ab-hero"><div class="ab-logo">${LOGO}</div><h2>ESH</h2><p class="ab-tag">${E(ABOUT.tag)}</p><p class="ab-in">${E(ABOUT.intro)}</p></div>
+ <div class="ab-grid">${ABOUT.items.map(([i,t,d])=>`<div class="ab-it"><i>${ico(i)}</i><b>${E(t)}</b><span>${E(d)}</span></div>`).join('')}</div>
+ <div class="ab-dev"><div class="ab-av">${E([...v.name][0])}</div><div class="ab-dt"><small>مطوّر التطبيق</small><b>${E(v.name)}</b><em>${E(v.role)}</em></div>
+  <p>${E(v.text)}</p>
+  <div class="ab-bt"><a href="https://wa.me/${v.wa}" target="_blank" rel="noopener" class="ab-wa">راسلني على واتساب</a><a href="tel:${v.tel}" dir="ltr" class="ab-tel">${v.phone}</a></div></div>
+ <div class="ab-dua"><svg viewBox="0 0 120 14" aria-hidden="true"><path d="M0 7h46M74 7h46"/><path d="M60 1l2.6 6L60 13l-2.6-6z" /></svg><p>${E(ABOUT.dua)}</p></div></div>`}
 function vAbout(){
- M(`<div class="card"><h3>ESH</h3>${aboutBody()}
-  <div class="acts" style="margin-top:14px"><button onclick="aboutShare()">شارك التطبيق</button></div></div>`);
+ M(`<div class="card ab-card">${aboutBody()}<div class="acts" style="margin-top:16px;justify-content:center"><button onclick="aboutShare()">شارك التطبيق مع زملائك</button></div></div>`);
 }
 async function aboutShare(){
  const d={title:'ESH',text:'ESH — نظام إدارة المقيمين في مشفى وبنك العيون الجراحي',url:ABOUT.url};
  try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(ABOUT.url);toast('تم نسخ الرابط')}catch{prompt('انسخ الرابط',ABOUT.url)}
 }
-function aboutOpen(){dlg('about-d',`<h3>حول التطبيق</h3><div style="text-align:start">${aboutBody()}</div><div class="acts" style="margin-top:14px;justify-content:center"><button class="o" onclick="this.closest('dialog').close()">إغلاق</button></div>`)}
+function aboutOpen(){dlg('about-d',`<div style="text-align:start">${aboutBody()}</div><div class="acts" style="margin-top:14px;justify-content:center"><button class="o" onclick="this.closest('dialog').close()">إغلاق</button></div>`)}
 const TDESC={today:'حضورك وانصرافك ومناوبات اليوم',about:'تعريف بالتطبيق ومشاركته',prog:'البرنامج الشهري والتبديل',req:'إجازات وأذونات وأرصدتك',shifts:'مناوباتك القادمة',dash:'مؤشرات الحضور والغياب',abs:'الغيابات والمناوبات المكشوفة',cal:'تقويم الإجازات',appr:'طلبات بانتظار قرارك',rc:'جلسات التفقد اللحظي',fix:'طلبات تصحيح الحضور',rep:'تقارير التفقد',exp:'تصدير ملفات Excel',depts:'الأقسام والدوام',users:'المستخدمون والأدوار',sug:'اقتراحاتك وملاحظاتك'};
 const TGROUPS=[['المناوبات والإجازات',['today','ann','prog','shifts','req','cal']],['المتابعة',['rc','abs','fix','dash']],['الإدارة',['appr','gen','imp','rep','exp','users','depts']],['أخرى',['sug','about']]];
 /* ---------- تثبيت التطبيق ---------- */
