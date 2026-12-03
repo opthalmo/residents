@@ -704,6 +704,16 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)bellRe
 /* ---------- إشعارات الموبايل (Web Push) ---------- */
 const PUSH_KEY='BIvkxx0O-rvP4zPvn5gMl1mYu4FWgirSn31zntCApoNz9StnBvl33Ncyml6ZMKtpjyonU8Xti3F9yhtYbGaa9u8';
 let pushIsOn=false;
+/* تشغيل فوري: نسخة محفوظة من الواجهة تُحدَّث بالخلفية، وشريط يعرض عند توفر إصدار جديد */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ navigator.serviceWorker.addEventListener('message',e=>{
+  if(!e.data||e.data.type!=='esh-update'||document.getElementById('upd'))return;
+  const b=document.createElement('div');b.id='upd';
+  b.style.cssText='position:fixed;z-index:9999;inset-inline:12px;top:calc(10px + env(safe-area-inset-top));max-width:420px;margin-inline:auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);animation:drop .35s';
+  b.innerHTML='<span style="font-size:14px">يتوفر إصدار جديد من ESH</span><button style="padding:7px 16px;font-size:13px;background:var(--acc)" onclick="location.reload()">تحديث</button>';
+  document.body.appendChild(b)});
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
 const pushCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const pushBytes=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const pushReg=async()=>{await navigator.serviceWorker.register('sw.js');return navigator.serviceWorker.ready};
