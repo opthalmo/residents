@@ -1,5 +1,6 @@
 /* ESH: إشعارات + تشغيل فوري. يخزّن الواجهة والمكتبات فقط (لا بيانات ولا طلبات السيرفر). */
 const V='esh-shell-v1';
+const digest=async r=>{const b=await r.clone().arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-1',b))].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const HOSTS=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
 const ASSET=/\.(png|svg|webmanifest|ico)$/i;
 self.addEventListener('install',()=>self.skipWaiting());
@@ -9,24 +10,27 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()));
 const keyFor=(url,nav)=>nav?new Request(self.registration.scope+'index.html'):new Request(url.origin+url.pathname);
 async function swr(req,key,nav,ev){
-  const cache=await caches.open(V),hit=await cache.match(key);
+  const cache=await caches.open(V),hit=await cache.match(key),old=hit&&nav?hit.clone():null;
   const net=fetch(req).then(async r=>{
     if(r&&(r.ok||r.type==='opaque')){
-      if(nav&&hit){const a=hit.headers.get('etag')||hit.headers.get('last-modified'),b=r.headers.get('etag')||r.headers.get('last-modified');
-        if(a&&b&&a!==b)ev.waitUntil(new Promise(ok=>setTimeout(async()=>{(await self.clients.matchAll({type:'window'})).forEach(c=>c.postMessage({type:'esh-update'}));ok()},2500)))}
+      let changed=false;
+      if(nav&&hit&&r.type!=='opaque')changed=(await digest(old))!==(await digest(r));
       await cache.put(key,r.clone());
+      /* إشعار التحديث فقط إذا تغيّر محتوى الصفحة فعلاً (لا نعتمد على ETag لأنه يختلف بين خوادم GitHub) */
+      if(changed){await new Promise(ok=>setTimeout(ok,2500));(await self.clients.matchAll({type:'window'})).forEach(c=>c.postMessage({type:'esh-update'}))}
     }
     return r;
   }).catch(()=>null);
-  if(hit){net.catch(()=>{});return hit}
+  if(ev)ev.waitUntil(net);
+  if(hit)return hit;
   return (await net)||Response.error();
 }
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   const url=new URL(req.url),same=url.origin===self.location.origin;
   if(same&&req.mode==='navigate'){e.respondWith(swr(req,keyFor(url,true),true,e));return}
-  if(same&&url.pathname.startsWith(new URL(self.registration.scope).pathname)&&ASSET.test(url.pathname)){e.respondWith(swr(req,keyFor(url,false),false));return}
-  if(HOSTS.includes(url.hostname))e.respondWith(swr(req,keyFor(url,false).url+url.search,false));
+  if(same&&url.pathname.startsWith(new URL(self.registration.scope).pathname)&&ASSET.test(url.pathname)){e.respondWith(swr(req,keyFor(url,false),false,e));return}
+  if(HOSTS.includes(url.hostname))e.respondWith(swr(req,keyFor(url,false).url+url.search,false,e));
 });
 self.addEventListener('push',e=>{
   let d={};try{d=e.data.json()}catch(x){}
