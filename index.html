@@ -238,6 +238,12 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .ab-dua svg{width:150px;height:14px;fill:var(--acc);stroke:var(--acc);stroke-width:1.2;display:block;margin:0 auto 10px}
 .ab-dua p{margin:0;font-size:22px;font-weight:700;color:var(--teal)}
 .ab-dua span{display:block;margin-top:4px;font-size:13px;color:var(--mut)}
+.ab-dev.ab-team{display:block;padding:18px 20px}
+.ab-m{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.ab-m>p{grid-column:1/-1}
+.ab-av2{background:var(--hero)}
+.ab-cr{margin:8px 0 0!important;font-size:13.5px!important;line-height:1.9!important;color:var(--mut)}
+.ab-hr{border:0;height:1px;background:var(--line);margin:16px 0}
 .ab-card{background:transparent;border:0;padding:0}
 </style>
 <style>
@@ -282,6 +288,19 @@ dialog[open]::backdrop{animation:fade .25s}
 .ab-it:nth-child(1){animation-delay:.1s}.ab-it:nth-child(2){animation-delay:.18s}.ab-it:nth-child(3){animation-delay:.26s}.ab-it:nth-child(4){animation-delay:.34s}.ab-it:nth-child(5){animation-delay:.42s}.ab-dev{animation-delay:.5s}.ab-dua{animation-delay:.6s}
 .ab-av{animation:pop .6s .55s cubic-bezier(.3,1.5,.5,1) both}
 .ab-it:hover i{transform:rotate(-8deg) scale(1.1)}.ab-it i{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+</style>
+<style>
+.ab-team2{border:1px solid var(--line);border-radius:22px;padding:20px 16px;background:linear-gradient(160deg,var(--tl),var(--sf) 60%);display:flex;flex-direction:column;gap:14px;animation:rise .5s .5s cubic-bezier(.2,.8,.2,1) both}
+.ab-sec{display:flex;align-items:center;gap:12px}.ab-sec h3{margin:0;font-size:18px;color:var(--teal);white-space:nowrap}.ab-sec span{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.ab-mem{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ab-pc{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.ab-pc .ab-av{margin-bottom:6px;width:58px;height:58px}
+.ab-pc small{font-size:11.5px;font-weight:700;color:var(--teal);background:var(--tl);border-radius:20px;padding:2px 10px}
+.ab-pc b{font-size:15px;line-height:1.5;margin-top:4px}.ab-pc em{font-style:normal;font-size:12.5px;color:var(--mut)}
+.ab-note{margin:0;font-size:14.5px;line-height:2;text-align:center;color:var(--ink)}
+.ab-ct{display:flex;flex-direction:column;align-items:center;gap:8px;border-top:1px dashed var(--line);padding-top:14px}
+.ab-ct>span{font-size:12.5px;font-weight:700;color:var(--mut)}.ab-ct .ab-bt{justify-content:center}
+@media(max-width:340px){.ab-mem{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1808,15 +1827,18 @@ Object.assign(IC,{about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5
 const ABOUT={url:'https://opthalmo.github.io/residents/',
  tag:'وقتك أثمن من أن يضيع بين الأوراق',
  intro:'وُلد ESH من فكرة بسيطة: أن يكون تنظيم العمل في المشفى أخفّ على من يعملون فيه. الحضور والمناوبات والإجازات والتبليغات، كلها في مكان واحد، وبلمسة واحدة، على هاتفك.',
- items:[['today','الحضور بلمسة','سجّل حضورك وانصرافك بمسح رمز QR أو بضغطة زر، وتابع التفقّد لحظةً بلحظة.'],['prog','مناوبات واضحة','جدول شهري مرتّب يريك مناوباتك، ويتيح لك طلب التبديل ومتابعة الموافقات.'],['req','إجازات بلا أوراق','قدّم طلبك، وتابع حالته ورصيدك، واعرف القرار فور صدوره.'],['bell','إشعارات فورية','تصلك التنبيهات والإعلانات حتى والتطبيق مغلق.'],['exp','تثبيت بخطوة واحدة','أضفه إلى شاشتك الرئيسية فيعمل كأي تطبيق، دون حاجة إلى متجر.']],
+ items:[['today','الحضور بلمسة','سجّل حضورك وانصرافك بمسح رمز QR أو بضغطة زر، وتابع التفقّد لحظةً بلحظة.'],['prog','مناوبات واضحة','جدول شهري مرتّب يريك مناوباتك، ويتيح لك طلب التبديل ومتابعة الموافقات.'],['bell','إشعارات فورية','تصلك التنبيهات والإعلانات حتى والتطبيق مغلق.'],['exp','تثبيت بخطوة واحدة','أضفه إلى شاشتك الرئيسية فيعمل كأي تطبيق، دون حاجة إلى متجر.']],
  dev:{name:'عبد الرحمن محمد طاطين',role:'طالب طب بشري',text:'بدأت هذا المشروع إيماناً بأن وقت الطبيب أثمن من أن يضيع في التنسيق اليدوي. ملاحظاتكم واقتراحاتكم هي ما يرتقي بـ ESH، وأرحّب بها دائماً.',phone:'+963 964 758 919',tel:'+963964758919',wa:'963964758919'},
  dua:'لا تنسونا من صالح دعائكم'};
+ABOUT.team=[{name:'علاء محمد طاطين',role:'مقيم عينية',tag:'مطوّر التطبيق'},{name:'عبد الرحمن محمد طاطين',role:'طالب طب بشري',tag:'مطوّر التطبيق'}];
+ABOUT.note='بدأ ESH فكرةً تسعى إلى تخفيف الأعباء الإدارية عن زملائنا في المشفى، وهو ينمو بملاحظاتكم. نرحّب بكل اقتراح أو ملاحظة أو مشكلة تواجهكم، فهي ما يرتقي بالتطبيق.';
 function aboutBody(){const v=ABOUT.dev;return `<div class="ab-w">
  <div class="ab-hero"><div class="ab-logo">${LOGO}</div><h2>ESH</h2><p class="ab-tag">${E(ABOUT.tag)}</p><p class="ab-in">${E(ABOUT.intro)}</p></div>
  <div class="ab-grid">${ABOUT.items.map(([i,t,d])=>`<div class="ab-it"><i>${ico(i)}</i><b>${E(t)}</b><span>${E(d)}</span></div>`).join('')}</div>
- <div class="ab-dev"><div class="ab-av">${E([...v.name][0])}</div><div class="ab-dt"><small>مطوّر التطبيق</small><b>${E(v.name)}</b><em>${E(v.role)}</em></div>
-  <p>${E(v.text)}</p>
-  <div class="ab-bt"><a href="https://wa.me/${v.wa}" target="_blank" rel="noopener" class="ab-wa">راسلني على واتساب</a><a href="tel:${v.tel}" dir="ltr" class="ab-tel">${v.phone}</a></div></div>
+ <div class="ab-team2"><div class="ab-sec"><span></span><h3>فريق ESH</h3><span></span></div>
+  <div class="ab-mem">${ABOUT.team.map((m,i)=>`<div class="ab-pc"><div class="ab-av${i?'':' ab-av2'}">${E([...m.name][0])}</div><small>${E(m.tag)}</small><b>${E(m.name)}</b><em>${E(m.role)}</em></div>`).join('')}</div>
+  <p class="ab-note">${E(ABOUT.note)}</p>
+  <div class="ab-ct"><span>للتواصل والاقتراحات</span><div class="ab-bt"><a href="https://wa.me/${v.wa}" target="_blank" rel="noopener" class="ab-wa">راسلنا على واتساب</a><a href="tel:${v.tel}" dir="ltr" class="ab-tel">${v.phone}</a></div></div></div>
  <div class="ab-dua"><svg viewBox="0 0 120 14" aria-hidden="true"><path d="M0 7h46M74 7h46"/><path d="M60 1l2.6 6L60 13l-2.6-6z" /></svg><p>${E(ABOUT.dua)}</p></div></div>`}
 function vAbout(){
  M(`<div class="card ab-card">${aboutBody()}<div class="acts" style="margin-top:16px;justify-content:center"><button onclick="aboutShare()">شارك التطبيق مع زملائك</button></div></div>`);
