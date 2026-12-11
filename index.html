@@ -209,6 +209,9 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .grow{flex-wrap:wrap;gap:6px}.grow input{width:130px}.grow input[type=number]{width:70px}
 .gday .gc{margin-bottom:8px}.gday .gl{display:flex;gap:6px;align-items:center}.gday select{flex:1;min-width:0;margin:0}
 .gday .warn select{outline:2px solid var(--warn)}.gday .warn label b{color:var(--warn)}
+.nm{padding:3px 11px;font-size:13px;background:var(--fill);color:var(--ink);border-radius:9px;margin:2px}
+.nm:hover{background:var(--tl);color:var(--teal2)}
+.nm.on{background:var(--teal);color:var(--on)}
 </style>
 <style>
 .ab-w{display:flex;flex-direction:column;gap:16px;text-align:center}
@@ -640,8 +643,10 @@ function gridCard(g,deps){
   names.filter(n=>!dayN.includes(n)).forEach(n=>slot[d][n]=g.filter(r=>r.shift_date===d&&r.template_name===n));
  });
  const cell=(d,n)=>(slot[d][n]||[]).map(r=>(r.is_mine?`<b style="color:var(--teal2)">${E(r.resident_name)}</b>`:E(r.resident_name))+(r.training_year?` <small class="mut">${yr(r.training_year)}</small>`:'')).join('، ')||'—';
+ const cellE=(d,n)=>(slot[d][n]||[]).map(r=>{const id=EDMAP[`${r.shift_date}|${r.template_name}|${r.resident_name}`];return id?`<button class="nm${prgSel===id?' on':''}" onclick="prgPick('${id}')">${E(r.resident_name)}</button>`:E(r.resident_name)}).join(' ')||'—';
  window.PRG={days,names,cell};
- return `<div class="card" style="overflow-x:auto"><h3>البرنامج الشهري</h3>${ctl}<div class="acts" style="margin:0 0 12px"><button class="o s" onclick="exM=swMonth;exD=swDept;run(exportShifts)">تنزيل Excel</button><button class="o s" onclick="run(exportPdf)">تصدير PDF</button></div>${days.length?`<table><tr><th>التاريخ</th>${names.map(n=>`<th>${E(n)}</th>`).join('')}</tr>${days.map(d=>`<tr><td>${fd(d)}</td>${names.map(n=>`<td>${cell(d,n)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="mut">لا يوجد برنامج منشور لهذا الشهر</p>'}</div>`;
+ PRGSRC=[g,deps];if(prgEdit&&prgKey!==swDept+'|'+swMonth){prgEdit=false;prgSel=null}
+ return `<div id="prgcard" class="card" style="overflow-x:auto"><h3>البرنامج الشهري</h3>${ctl}<div class="acts" style="margin:0 0 12px"><button class="o s" onclick="exM=swMonth;exD=swDept;run(exportShifts)">تنزيل Excel</button><button class="o s" onclick="run(exportPdf)">تصدير PDF</button>${!canPrgEdit()?'':`<button class="${prgEdit?'':'o '}s" onclick="run(prgToggle)">${prgEdit?'إنهاء التعديل':'تعديل البرنامج'}</button>`}${prgEdit?'<button class="d s" onclick="run(prgDelMonth)">حذف برنامج الشهر</button>':''}</div>${prgEdit?`<p class="mut" style="margin:0 0 10px">${prgSel?'اختر الاسم الثاني للتبديل، أو اضغط على نفس الاسم للإلغاء.':'اضغط على أي اسم لتبديله مع زميل، أو استبداله، أو حذف مناوبته.'}</p>`:''}${days.length?`<table><tr><th>التاريخ</th>${names.map(n=>`<th>${E(n)}</th>`).join('')}</tr>${days.map(d=>`<tr><td>${fd(d)}</td>${names.map(n=>`<td>${prgEdit?cellE(d,n):cell(d,n)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="mut">لا يوجد برنامج منشور لهذا الشهر</p>'}</div>`;
 }
 async function swPick(id){
  const c=await call('swap_candidates',{_assignment:id});
@@ -1914,13 +1919,14 @@ function shell(){
 const seen={};let navSeq=0;
 function go(t){
  const n=++navSeq,old=seen[t];
+ if(t!=='prog'){prgEdit=false;prgSel=null}
  tab=t;closePop();dockRender();
  $('#ttl').textContent=(TABS.find(x=>x[0]===t)||[])[1]||'';
  $('#main').classList.toggle('still',!!old);
  M(old||'<div class="sk"></div><div class="sk" style="height:150px"></div><div class="sk"></div>');
  if(old)$('#main').inert=true;
  window.scrollTo({top:0});
- run(async()=>{try{await ({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,imp:vImp,gen:vGen,rep:vRep,exp:vExp,sug:vSug,ann:vAnn,about:vAbout})[t]();if(n===navSeq&&!['gen','imp'].includes(t)&&!$('#main').inert)seen[t]=$('#main').innerHTML}catch(e){if(tab===t)M(`<div class="card empty">تعذّر تحميل الصفحة.<br><br><button onclick="go('${t}')">إعادة المحاولة</button></div>`);throw e}});
+ run(async()=>{try{await ({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,imp:vImp,gen:vGen,rep:vRep,exp:vExp,sug:vSug,ann:vAnn,about:vAbout})[t]();if(n===navSeq&&!['gen','imp'].includes(t)&&!(t==='prog'&&prgEdit)&&!$('#main').inert)seen[t]=$('#main').innerHTML}catch(e){if(tab===t)M(`<div class="card empty">تعذّر تحميل الصفحة.<br><br><button onclick="go('${t}')">إعادة المحاولة</button></div>`);throw e}});
 }
 
 /* ---------- تصدير البرنامج PDF (طباعة المتصفح: اختر "حفظ كـ PDF") ---------- */
@@ -1939,6 +1945,63 @@ async function exportPdf(){
  window.addEventListener('afterprint',done);
  setTimeout(()=>window.print(),150);
 }
+
+/* ---------- تعديل البرنامج من الإدارة ---------- */
+let prgEdit=false,prgSel=null,prgBusy=false,prgKey='',EDMAP={},PRGR={},PRGP=[],PRGSRC=null;
+const canPrgEdit=()=>isAdmin()||swapAppr||has('department_head')||has('chief_resident');
+const prgGuard=async f=>{if(prgBusy)return;prgBusy=true;try{await f()}finally{prgBusy=false}};
+function prgRedraw(){const e=$('#prgcard');if(e&&PRGSRC)e.outerHTML=gridCard(PRGSRC[0],PRGSRC[1])}
+async function prgLoad(){
+ const [y,m]=swMonth.split('-').map(Number),to=`${swMonth}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`;
+ const [r,p]=await Promise.all([call('shift_roster',{_department_id:swDept,_from:swMonth+'-01',_to:to}),
+  q(sb.from('residents').select('id,profile:profiles!residents_profile_id_fkey(full_name_ar)').eq('department_id',swDept).eq('status','active'))]);
+ EDMAP={};PRGR={};r.forEach(x=>{EDMAP[`${x.shift_date}|${x.template_name}|${x.resident_name}`]=x.assignment_id;PRGR[x.assignment_id]=x});
+ PRGP=p.map(x=>({id:x.id,name:x.profile?.full_name_ar||''})).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ prgKey=swDept+'|'+swMonth;
+}
+async function prgToggle(){
+ if(prgEdit){prgEdit=false;prgSel=null;return prgRedraw()}
+ await prgGuard(async()=>{toast('جارٍ تجهيز وضع التعديل…');await prgLoad();prgEdit=true;prgSel=null;prgRedraw()});
+}
+async function prgDone(){try{for(const k in seen)delete seen[k]}catch(e){}prgSel=null;await prgLoad();go('prog')}
+function prgClose(){const d=$('#prgd');if(d&&d.open)d.close()}
+function prgPick(id){
+ if(prgBusy)return;
+ if(prgSel===id){prgSel=null;return prgRedraw()}
+ if(prgSel){const a=prgSel;prgSel=null;prgRedraw();return run(()=>prgSwap(a,id))}
+ const r=PRGR[id];if(!r)return;
+ let d=$('#prgd');if(!d){d=document.createElement('dialog');d.id='prgd';document.body.appendChild(d)}
+ d.innerHTML=`<h3 style="margin:0 0 4px">${E(r.resident_name)}</h3><p class="mut" style="margin:0 0 16px">${fd(r.shift_date)} · ${E(r.template_name)}</p>
+  <div style="display:grid;gap:10px"><button onclick="prgSel='${id}';prgClose();prgRedraw()">تبديل مع مناوبة أخرى</button>
+  <div><label>استبدال بمقيم آخر</label><select id="prgr"><option value="">— اختر المقيم —</option>${PRGP.filter(x=>x.id!==r.resident_id).map(x=>`<option value="${x.id}">${E(x.name)}</option>`).join('')}</select></div>
+  <button class="o" onclick="run(()=>prgReplace('${id}'))">تنفيذ الاستبدال</button>
+  <button class="d" onclick="run(()=>prgDel('${id}'))">حذف هذه المناوبة</button><button class="g" onclick="prgClose()">إلغاء</button></div>`;
+ d.showModal();
+}
+async function prgCall(fn,args){
+ try{return await call(fn,{...args,_force:false})}
+ catch(e){if(/إجازة|الراحة|المتتالية|غير فعّال/.test(e.message||'')&&confirm(e.message+'\n\nتنفيذ التعديل رغم ذلك؟'))return await call(fn,{...args,_force:true});throw e}
+}
+const prgSwap=(a,b)=>prgGuard(async()=>{
+ const x=PRGR[a],y=PRGR[b];if(!x||!y)throw new Error('تعذّر تحديد المناوبتين');
+ if(!confirm(`تبديل ${x.resident_name} (${fd(x.shift_date)} · ${x.template_name}) مع ${y.resident_name} (${fd(y.shift_date)} · ${y.template_name})؟`))return;
+ await prgCall('admin_swap_shifts',{_a:a,_b:b});toast('تم التبديل');await prgDone();
+});
+const prgReplace=id=>prgGuard(async()=>{
+ const rid=$('#prgr').value;if(!rid)throw new Error('اختر المقيم الجديد');
+ await prgCall('admin_replace_shift',{_assignment:id,_resident:rid});prgClose();toast('تم الاستبدال');await prgDone();
+});
+const prgDel=id=>prgGuard(async()=>{
+ const r=PRGR[id];if(!confirm(`حذف مناوبة ${r.resident_name} (${fd(r.shift_date)} · ${r.template_name})؟`))return;
+ await call('unassign_shift',{_assignment_id:id,_reason:'تعديل البرنامج من الإدارة'});prgClose();toast('تم حذف المناوبة');await prgDone();
+});
+const prgDelMonth=()=>prgGuard(async()=>{
+ const a={_department_id:swDept,_month:swMonth+'-01'};
+ const p=await call('schedule_delete',{...a,_dry_run:true});
+ if(!p.shifts)return toast('لا يوجد برنامج قابل للحذف بهذا الشهر');
+ if(!confirm(`سيُحذف برنامج ${swMonth}: ${p.shifts} مناوبة و${p.assignments} إسناد${p.published?' وسجل النشر':''}${p.past_kept?` (تبقى ${p.past_kept} مناوبة مضت)`:''}.\nلا يمكن التراجع. متابعة؟`))return;
+ await call('schedule_delete',{...a,_dry_run:false});prgEdit=false;prgSel=null;try{for(const k in seen)delete seen[k]}catch(e){}toast('تم حذف البرنامج');go('prog');
+});
 
 document.readyState==='loading'?addEventListener('DOMContentLoaded',boot):boot();
 </script>
