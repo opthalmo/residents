@@ -646,6 +646,95 @@ async function subPerm(){
 }
 async function cancelReq(t,id){if(!confirm('إلغاء هذا الطلب؟'))return;await call('cancel_request',{_entity_type:t,_entity_id:id});toast('تم الإلغاء');go('req')}
 
+/* ---------- تسجيل إجازة أو إذن لمقيم (رئيس المقيمين / رئيس القسم / الإدارة) ---------- */
+let raDept=null,raRes=[],raKind='leave',raTypes=[],raBals=[],raSeq=0;
+async function vRAdd(){
+ let deps=await getDeps();
+ if(!isAdmin()){const ids=roles.filter(r=>['department_head','chief_resident'].includes(r.role)).map(r=>r.department_id);deps=deps.filter(d=>ids.includes(d.id))}
+ if(!deps.length)return M('<div class="card">لا توجد أقسام تديرها.</div>');
+ raDept=deps.some(d=>d.id===raDept)?raDept:deps[0].id;
+ const [rs,lt]=await Promise.all([
+  q(sb.from('residents').select('id,department_id,profile:profiles!residents_profile_id_fkey(full_name_ar)').in('department_id',deps.map(d=>d.id)).eq('status','active')),
+  q(sb.from('leave_types').select('id,name_ar').eq('is_active',true).order('name_ar'))]);
+ if(tab!=='radd')return;
+ raRes=rs.filter(r=>!res||r.id!==res.id).map(r=>({id:r.id,dept:r.department_id,name:r.profile?.full_name_ar||''})).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ raTypes=lt;
+ M(`<div class="card"><h3>تسجيل إجازة أو إذن لمقيم</h3>
+  <p class="mut">يُسجَّل معتمداً مباشرة ويصل المقيم إشعار. تُطبَّق القواعد نفسها: الرصيد، الحد الشهري للأذونات، عدم التداخل، وعدم وجود مناوبات ضمن الإجازة. التواريخ السابقة مقبولة.</p>
+  <div class="g3">${deps.length>1?`<div><label>القسم</label><select onchange="raDept=this.value;raFill()">${deps.map(d=>`<option value="${d.id}" ${d.id===raDept?'selected':''}>${E(d.name_ar)}</option>`).join('')}</select></div>`:''}
+  <div><label>المقيم</label><select id="rar" onchange="run(raPick)"></select></div>
+  <div><label>النوع</label><select onchange="raKind=this.value;raForm();run(raInfo)"><option value="leave" ${raKind==='leave'?'selected':''}>إجازة</option><option value="permission" ${raKind==='permission'?'selected':''}>إذن</option></select></div></div>
+  <div id="rainfo" class="mut" style="margin:10px 0"></div><div id="raf"></div></div><div id="rah"></div>`);
+ raFill();
+}
+function raFill(){
+ const s=$('#rar');if(!s)return;
+ s.innerHTML=raRes.filter(r=>r.dept===raDept).map(r=>`<option value="${r.id}">${E(r.name)}</option>`).join('')||'<option value="">لا يوجد مقيمون</option>';
+ raForm();run(raPick);
+}
+function raForm(){
+ const f=$('#raf');if(!f)return;
+ f.innerHTML=raKind==='leave'
+  ?`<div class="g3"><div><label>نوع الإجازة</label><select id="ra_lt" onchange="raBal()">${raTypes.map(t=>`<option value="${t.id}">${E(t.name_ar)}</option>`).join('')}</select></div>
+    <div><label>من</label><input id="ra_s" type="date" value="${today()}"></div><div><label>إلى</label><input id="ra_e" type="date" value="${today()}"></div></div>
+   <br><label>السبب (اختياري)</label><input id="ra_r"><br><br><button onclick="run(raSave)">تسجيل الإجازة</button>`
+  :`<div class="g3"><div><label>التاريخ</label><input id="ra_d" type="date" value="${today()}"></div>
+    <div><label>نوع الإذن</label><select id="ra_pt"><option value="personal">شخصي</option><option value="medical">صحي</option><option value="study">دراسي</option><option value="official">رسمي</option></select></div>
+    <div><label>من</label><input id="ra_f" type="time"></div><div><label>إلى</label><input id="ra_t" type="time"></div></div>
+   <br><label>السبب</label><input id="ra_r"><br><br><button onclick="run(raSave)">تسجيل الإذن</button>`;
+}
+async function raPick(){await Promise.all([raInfo(),raHist()])}
+async function raInfo(){
+ const r=$('#rar')?.value,box=$('#rainfo'),n=++raSeq;if(!box)return;
+ raBals=[];box.textContent='';if(!r)return;
+ box.textContent='جارٍ تحميل الرصيد…';
+ try{
+  if(raKind==='leave'){const b=await call('admin_resident_balances',{_resident:r});if(n!==raSeq)return;raBals=b;raBal()}
+  else{const u=await call('permission_usage',{_resident_id:r});if(n!==raSeq)return;box.innerHTML=`المتبقي من الأذونات هذا الشهر: <b>${(u.remaining_minutes/60).toFixed(1)}</b> ساعة من ${u.cap_minutes/60}`}
+ }catch(e){if(n===raSeq)box.textContent='تعذّر تحميل الرصيد: '+(e.message||e)}
+}
+function raBal(){
+ const box=$('#rainfo'),t=$('#ra_lt')?.value,b=raBals.find(x=>x.leave_type_id===t);if(!box)return;
+ box.innerHTML=b?`الرصيد المتبقي: <b>${b.remaining-b.pending}</b> يوم من ${b.entitled}${b.pending?' (قيد الموافقة '+b.pending+')':''}`:'';
+}
+async function raSave(){
+ const r=$('#rar')?.value;if(!r)throw new Error('اختر المقيم');
+ const nm=raRes.find(x=>x.id===r)?.name||'',reason=$('#ra_r').value.trim();
+ if(raKind==='leave'){
+  const t=$('#ra_lt').value,s=$('#ra_s').value,e=$('#ra_e').value;
+  if(!t||!s||!e)throw new Error('أكمل بيانات الإجازة');
+  if(e<s)throw new Error('تاريخ النهاية قبل البداية');
+  if(!await ask(`تسجيل ${$('#ra_lt').selectedOptions[0].text} للمقيم ${nm}\nمن ${fd(s)} إلى ${fd(e)}\nستُعتمد مباشرة.`,'تسجيل'))return;
+  await call('admin_add_leave',{_resident:r,_leave_type:t,_start:s,_end:e,_reason:reason||null});
+  toast('تم تسجيل الإجازة');
+ }else{
+  const d=$('#ra_d').value,f=$('#ra_f').value,t=$('#ra_t').value;
+  if(!d||!f||!t)throw new Error('أكمل بيانات الإذن');
+  if(t<=f)throw new Error('وقت النهاية يجب أن يكون بعد البداية');
+  if(reason.length<3)throw new Error('اكتب سبب الإذن');
+  if(!await ask(`تسجيل إذن للمقيم ${nm}\n${fd(d)} · ${f}–${t}\nسيُعتمد مباشرة.`,'تسجيل'))return;
+  await call('admin_add_permission',{_resident:r,_date:d,_from:f,_to:t,_type:$('#ra_pt').value,_reason:reason});
+  toast('تم تسجيل الإذن');
+ }
+ raForm();await raPick();
+}
+async function raHist(){
+ const r=$('#rar')?.value,box=$('#rah');if(!box)return;
+ if(!r){box.innerHTML='';return}
+ const [ls,ps]=await Promise.all([
+  q(sb.from('leave_requests').select('id,start_date,end_date,days_count,status,leave_types(name_ar)').eq('resident_id',r).order('created_at',{ascending:false}).limit(8)),
+  q(sb.from('permission_requests').select('id,permission_date,from_time,to_time,status').eq('resident_id',r).order('created_at',{ascending:false}).limit(8))]);
+ if($('#rar')?.value!==r)return;
+ const cn=(t,x)=>isAdmin()&&['pending','approved'].includes(x.status)?`<button class="d s" onclick="run(()=>raCancel('${t}','${x.id}'))">إلغاء</button>`:'';
+ const rows=ls.map(x=>`<div class="row"><span>${E(x.leave_types?.name_ar)} · ${fd(x.start_date)} ← ${fd(x.end_date)} (${x.days_count} يوم)</span><span class="acts"><span class="b ${x.status}">${RS[x.status]}</span>${cn('leave',x)}</span></div>`)
+  .concat(ps.map(x=>`<div class="row"><span>إذن · ${fd(x.permission_date)} · ${x.from_time.slice(0,5)}–${x.to_time.slice(0,5)}</span><span class="acts"><span class="b ${x.status}">${RS[x.status]}</span>${cn('permission',x)}</span></div>`));
+ box.innerHTML=`<div class="card"><h3>آخر طلبات المقيم</h3>${rows.join('')||'<p class="mut">لا توجد طلبات</p>'}</div>`;
+}
+async function raCancel(t,id){
+ if(!await ask('إلغاء هذا الطلب؟ يُعاد الرصيد إن كان معتمداً.','إلغاء الطلب'))return;
+ await call('cancel_request',{_entity_type:t,_entity_id:id});toast('تم الإلغاء');await raPick();
+}
+
 /* ---------- المناوبات والتبديل ---------- */
 const SW={pending_target:'بانتظار الزميل',pending_approval:'بانتظار الموافقة',approved:'تم التبديل',rejected:'مرفوض',cancelled:'ملغى'};
 let swDept=null,swMonth=today().slice(0,7);
@@ -1236,7 +1325,7 @@ const GCOLS=[['d1','نهاري ١',['R1','R2']],['d2','نهاري ٢',['R1','R2'
 const GPOOLS=[['d1','d2','d3','n'],['s2'],['s3']];
 /* أيام مثل: 3، 5، 12-15 */
 const genDays=t=>{const out=new Set();String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[,،\s]+/).forEach(p=>{const [a,b]=p.split('-').map(Number);if(a)for(let i=a;i<=Math.min(b||a,31);i++)out.add(i)});return out};
-/* المولّد: لا يخالف الراحة ولا الإجازات ولا الطلبات، ويترك الخانة فارغة إن استحال */
+/* المولّد: لا يخالف الراحة ولا الأيام الممنوعة، ويترك الخانة فارغة إن استحال. الإجازات لا تؤثر عليه */
 function genSolve({days,hol,people,cols,rest,blocked,prev,pairs,locked,tries=60}){
  const P=new Map(people.map(p=>[p.id,p])),unit=d=>hol.has(d)?2:1;
  const apart=new Set(pairs.flatMap(([a,b])=>[a+'|'+b,b+'|'+a]));
@@ -1244,8 +1333,8 @@ function genSolve({days,hol,people,cols,rest,blocked,prev,pairs,locked,tries=60}
  for(const pool of GPOOLS){
   const use=pool.filter(c=>cols.includes(c));if(!use.length)continue;
   const years=GCOLS.find(c=>c[0]===use[0])[2],cand=people.filter(p=>years.includes(p.year)&&p.w>0);
-  const sw=cand.reduce((a,p)=>a+p.w,0)||1,all=Array.from({length:days},(_,i)=>i+1);
-  const T=new Map(cand.map(p=>[p.id,{u:all.reduce((a,d)=>a+unit(d),0)*use.length*p.w/sw,h:all.filter(d=>hol.has(d)).length*use.length*p.w/sw,n:use.includes('n')?days*p.w/sw:0}]));
+  const sw=cand.reduce((a,p)=>a+p.w,0)||1,swN=cand.reduce((a,p)=>a+(p.noN?0:p.w),0)||1,swH=cand.reduce((a,p)=>a+(p.noH?0:p.w),0)||1,okc=(p,d,c)=>!(c==='n'&&p.noN)&&!(hol.has(d)&&p.noH),all=Array.from({length:days},(_,i)=>i+1);
+  const T=new Map(cand.map(p=>[p.id,{u:all.reduce((a,d)=>a+unit(d),0)*use.length*p.w/sw,h:p.noH?0:all.filter(d=>hol.has(d)).length*use.length*p.w/swH,n:use.includes('n')&&!p.noN?days*p.w/swN:0}]));
   let top=null;
   for(let t=0;t<tries;t++){
    const g={},busy=new Map(people.map(p=>[p.id,new Set(prev[p.id]||[])])),S=new Map(cand.map(p=>[p.id,{u:0,h:0,n:0}]));
@@ -1258,7 +1347,7 @@ function genSolve({days,hol,people,cols,rest,blocked,prev,pairs,locked,tries=60}
    const order=all.map(d=>[d,(hol.has(d)?0:1)+Math.random()*(t%2?1.2:.5)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
    for(const d of order)for(const c of [...use].sort(a=>a==='n'?-1:1)){
     if(g[d]?.[c])continue;let pick=null,pv=1e9;
-    for(const p of cand){if(!free(p.id,d))continue;const s=S.get(p.id),q=T.get(p.id);
+    for(const p of cand){if(!okc(p,d,c)||!free(p.id,d))continue;const s=S.get(p.id),q=T.get(p.id);
      const v=(s.u+unit(d))/q.u+(hol.has(d)?(s.h+1)/(q.h+.5)*.5:0)+(c==='n'?(s.n+1)/(q.n+.5)*.7:0)+Math.random()*.25;
      if(v<pv){pv=v;pick=p.id}}
     if(pick)put(d,c,pick);
@@ -1268,7 +1357,7 @@ function genSolve({days,hol,people,cols,rest,blocked,prev,pairs,locked,tries=60}
     const d=1+Math.random()*days|0,c=use[Math.random()*use.length|0],a=g[d]?.[c],b=cand[Math.random()*cand.length|0].id;
     if(locked[d+'|'+c]||a===b)continue;
     if(a){busy.get(a)?.delete(d);delete g[d][c]}
-    const ok=free(b,d);
+    const ok=okc(P.get(b),d,c)&&free(b,d);
     if(a){g[d][c]=a;busy.get(a)?.add(d)}
     if(!ok)continue;
     if(!a){put(d,c,b);continue}
@@ -1291,11 +1380,11 @@ function genSolve({days,hol,people,cols,rest,blocked,prev,pairs,locked,tries=60}
 }
 let G=null,genDep=null,genMonth=null,genBusy=false;
 const genKey=()=>'rms-gen-'+G.dept+'-'+G.month;
-function genStore(){try{const {dept,month,rest,extra,w,ban,pairs,grid,locked}=G;localStorage.setItem(genKey(),JSON.stringify({dept,month,rest,extra,w,ban,pairs,grid,locked}))}catch(e){}}
+function genStore(){try{const {dept,month,rest,extra,w,ban,noN,noH,pairs,grid,locked}=G;localStorage.setItem(genKey(),JSON.stringify({dept,month,rest,extra,w,ban,noN,noH,pairs,grid,locked}))}catch(e){}}
 const genCount=()=>new Date(+G.month.slice(0,4),+G.month.slice(5),0).getDate();
 const genDate=d=>G.month+'-'+String(d).padStart(2,'0');
 function genHol(){const h=genDays(G.extra);for(let d=1;d<=genCount();d++)if([5,6].includes(new Date(genDate(d)+'T12:00:00').getDay()))h.add(d);return h}
-function genBlocked(){const out={};G.people.forEach(p=>{const s=genDays(G.ban[p.id]);(G.leave[p.id]||[]).forEach(d=>s.add(d));out[p.id]=s});return out}
+function genBlocked(){const out={};G.people.forEach(p=>{const s=genDays(G.ban[p.id]);out[p.id]=s});return out}
 async function vGen(){
  let deps=await getDeps();
  if(!isAdmin()){const ids=roles.filter(r=>['department_head','chief_resident'].includes(r.role)).map(r=>r.department_id);deps=deps.filter(d=>ids.includes(d.id))}
@@ -1312,9 +1401,8 @@ async function genLoad(){
  const rs=await q(sb.from('residents').select('id,training_year,status,profile:profiles!residents_profile_id_fkey(full_name_ar)').eq('department_id',dept).eq('status','active'));
  const people=rs.map(r=>({id:r.id,name:r.profile?.full_name_ar||'',year:r.training_year})).sort((a,b)=>a.year.localeCompare(b.year)||a.name.localeCompare(b.name,'ar'));
  const prevEnd=new Date(Date.parse(first)-864e5).toISOString().slice(0,10),prevFrom=new Date(Date.parse(first)-3*864e5).toISOString().slice(0,10);
- const [tp,lv,have,before]=await Promise.all([
+ const [tp,have,before]=await Promise.all([
   q(sb.from('shift_templates').select('id,name_ar,department_id').eq('is_active',true)),
-  q(sb.from('leave_requests').select('resident_id,start_date,end_date,status').in('resident_id',people.map(p=>p.id)).in('status',['pending','approved']).lte('start_date',last).gte('end_date',first)),
   call('schedule_view',{_department_id:dept,_from:first,_to:last}),
   call('schedule_view',{_department_id:dept,_from:prevFrom,_to:prevEnd})]);
  if(dept!==genDep||month!==genMonth||tab!=='gen')return;
@@ -1322,20 +1410,21 @@ async function genLoad(){
  const day=tpls.filter(t=>impNorm(t.name_ar).startsWith('نهاري'));
  const T={d1:day[0],d2:day[1],d3:day[2],n:tpls.find(t=>impNorm(t.name_ar).startsWith('ليلي')),s2:tpls.find(t=>impNorm(t.name_ar).startsWith('مناوبثان')),s3:tpls.find(t=>impNorm(t.name_ar).startsWith('مناوبثالث'))};
  let saved={};try{saved=JSON.parse(localStorage.getItem('rms-gen-'+dept+'-'+month))||{}}catch(e){}
- G={dept,month,rest:2,extra:'',w:{},ban:{},pairs:[],grid:{},locked:{},...saved,people,T,have:have||[],leave:{},prev:{}};
+ G={dept,month,rest:2,extra:'',w:{},ban:{},noN:{},noH:{},pairs:[],grid:{},locked:{},...saved,people,T,have:have||[],leave:{},prev:{}};
  people.forEach(p=>{if(G.w[p.id]===undefined)G.w[p.id]=({R1:7,R2:4,R3:1,R4:1})[p.year]||0});
- lv.forEach(l=>{for(let d=1;d<=genCount();d++){const x=genDate(d);if(x>=l.start_date&&x<=l.end_date)(G.leave[l.resident_id]=G.leave[l.resident_id]||[]).push(d)}});
  /* آخر أيام الشهر السابق تُحسب في فترة الراحة (0 = آخر يوم) */
  (before||[]).forEach(r=>{const p=people.find(x=>impNorm(x.name)===impNorm(r.resident_name));if(p)(G.prev[p.id]=G.prev[p.id]||[]).push(Math.round((Date.parse(r.shift_date)-Date.parse(first))/864e5)+1)});
  genDraw();
 }
 const genCols=()=>GCOLS.filter(c=>G.T[c[0]]);
 function genProblems(){
- const P=new Map(G.people.map(p=>[p.id,p])),blocked=genBlocked(),seen={},out={},add=(k,m)=>(out[k]=out[k]||[]).push(m);
+ const P=new Map(G.people.map(p=>[p.id,p])),blocked=genBlocked(),hol=genHol(),seen={},out={},add=(k,m)=>(out[k]=out[k]||[]).push(m);
  for(const id in G.prev)seen[id]=G.prev[id].map(d=>({d}));
  for(let d=1;d<=genCount();d++)for(const [c,,years] of genCols()){const id=G.grid[d]?.[c],k=d+'|'+c;if(!id)continue;const p=P.get(id);if(!p)continue;
   if(!years.includes(p.year))add(k,'سنة الإقامة '+p.year);
-  if(blocked[id]?.has(d))add(k,'إجازة أو طلب');
+  if(blocked[id]?.has(d))add(k,'يوم ممنوع');
+  if(c==='n'&&G.noN[id])add(k,'طلب: بلا ليلي');
+  if(hol.has(d)&&G.noH[id])add(k,'طلب: بلا عطل');
   (seen[id]||[]).forEach(x=>{if(Math.abs(d-x.d)<=G.rest){add(k,x.d===d?'مكرر بنفس اليوم':'راحة غير كافية')}});
   G.pairs.forEach(([a,b])=>{const o=id===a?b:id===b?a:null;if(o&&Object.values(G.grid[d]).includes(o))add(k,'لا يجتمعان')});
   (seen[id]=seen[id]||[]).push({d});}
@@ -1353,9 +1442,9 @@ function genDraw(){
   <label>أيام الراحة بين مناوبتين</label><select onchange="G.rest=+this.value;genStore();genDraw()">${[1,2,3].map(x=>`<option value="${x}" ${G.rest===x?'selected':''}>${x===1?'يوم واحد':x===2?'يومان':'ثلاثة أيام'}</option>`).join('')}</select>
   <label>عطل إضافية غير الجمعة والسبت (أرقام الأيام)</label><input value="${E(G.extra)}" placeholder="مثال: 8، 25" onchange="G.extra=this.value;genStore();genDraw()">
   <details id="gdp"><summary>طلبات المقيمين وحصصهم</summary>
-   <p class="mut">«الأيام الممنوعة»: أيام لا يناوب فيها (مثل 3، 10-12). «الحصة»: نسبة المناوبات مقارنة بزملائه، و0 تعني استبعاده. الإجازات تُحسب تلقائياً.</p>
-   ${G.people.map(p=>`<div class="row grow"><span><b>${E(p.name)}</b> <span class="mut">${p.year}${G.leave[p.id]?' · إجازة: '+G.leave[p.id].join('،'):''}</span></span>
-    <span class="acts"><input aria-label="الأيام الممنوعة" placeholder="أيام ممنوعة" value="${E(G.ban[p.id]||'')}" onchange="G.ban['${p.id}']=this.value;genStore();genDraw()"><input aria-label="الحصة" type="number" min="0" value="${G.w[p.id]}" onchange="G.w['${p.id}']=Math.max(0,+this.value||0);genStore()"></span></div>`).join('')}</details>
+   <p class="mut">«الأيام الممنوعة»: أيام لا يناوب فيها (مثل 3، 10-12). الإجازات لا تؤثر على التوليد. «بلا ليلي» و«بلا عطل»: لا يُسند له مناوبة ليلية أو مناوبة بيوم عطلة (الجمعة والسبت والعطل الإضافية)، ويتوزع الباقي على زملائه. «الحصة»: نسبة المناوبات مقارنة بزملائه، و0 تعني استبعاده. الإجازات تُحسب تلقائياً.</p>
+   ${G.people.map(p=>`<div class="row grow"><span><b>${E(p.name)}</b> <span class="mut">${p.year}</span></span>
+    <span class="acts"><label class="mut" style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" style="width:auto;min-height:0" ${G.noN[p.id]?'checked':''} onchange="G.noN['${p.id}']=this.checked;genStore()">بلا ليلي</label><label class="mut" style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" style="width:auto;min-height:0" ${G.noH[p.id]?'checked':''} onchange="G.noH['${p.id}']=this.checked;genStore()">بلا عطل</label><input aria-label="الأيام الممنوعة" placeholder="أيام ممنوعة" value="${E(G.ban[p.id]||'')}" onchange="G.ban['${p.id}']=this.value;genStore();genDraw()"><input aria-label="الحصة" type="number" min="0" value="${G.w[p.id]}" onchange="G.w['${p.id}']=Math.max(0,+this.value||0);genStore()"></span></div>`).join('')}</details>
   <details id="gpr"><summary>لا يجتمعان بنفس اليوم (${G.pairs.length})</summary>
    ${G.pairs.map(([a,b],i)=>`<div class="row"><span>${E(G.people.find(p=>p.id===a)?.name||'?')} و ${E(G.people.find(p=>p.id===b)?.name||'?')}</span><button class="o s" onclick="G.pairs.splice(${i},1);genStore();genDraw()">حذف</button></div>`).join('')}
    <div class="grid"><select id="gpa"><option value="">الأول</option>${opts}</select><select id="gpb"><option value="">الثاني</option>${opts}</select></div><br><button class="o s" onclick="const a=$('#gpa').value,b=$('#gpb').value;if(a&&b&&a!==b){G.pairs.push([a,b]);genStore();genDraw()}">إضافة</button></details>
@@ -1380,7 +1469,7 @@ async function genRun(){
  await new Promise(r=>setTimeout(r,50));
  try{
   const locked={};for(const k in G.locked){const [d,c]=k.split('|');if(G.grid[d]?.[c])locked[k]=G.grid[d][c]}
-  G.grid=genSolve({days:genCount(),hol:genHol(),people:G.people.map(p=>({...p,w:G.w[p.id]})),cols:genCols().map(c=>c[0]),rest:G.rest,blocked:genBlocked(),prev:G.prev,pairs:G.pairs,locked});
+  G.grid=genSolve({days:genCount(),hol:genHol(),people:G.people.map(p=>({...p,w:G.w[p.id],noN:!!G.noN[p.id],noH:!!G.noH[p.id]})),cols:genCols().map(c=>c[0]),rest:G.rest,blocked:genBlocked(),prev:G.prev,pairs:G.pairs,locked});
   genStore();
  }finally{genBusy=false;genDraw()}
 }
@@ -1889,7 +1978,7 @@ async function exportAtt(){
 
 const LOGO='<svg class="logo" viewBox="0 0 512 512" width="36" height="36" role="img" aria-label="ESH"><rect width="512" height="512" rx="112" fill="currentColor"/><g fill="none" style="stroke:var(--on,#fff)" stroke-width="38" transform="translate(-4 0)"><path d="M168 179H91V301H168M91 240H157"/><path d="M297 179H245C213 179 213 240 245 240H267C299 240 299 301 267 301H215"/><path d="M352 160V320M429 160V320M352 240H429"/></g><rect x="166" y="356" width="180" height="24" rx="12" fill="#7fe0d6"/></svg>';
 const authWrap=i=>`<div class="auth"><div class="ab"><svg class="ecg" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120H250l22-70 32 150 30-100 20 20H800"/></svg><div class="abi">${LOGO}<h2>ESH<br>مشفى وبنك العيون الجراحي</h2><p>نظام إدارة الأطباء المقيمين: الحضور والتفقد والمناوبات والإجازات في مكان واحد.</p><ul><li>الحضور والتفقد</li><li>برنامج المناوبات</li><li>الإجازات والأذونات</li><li>تبديل المناوبات</li></ul></div></div><div class="af">${i}</div></div>`;
-Object.assign(IC,{about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',sug:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>'});
+Object.assign(IC,{radd:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/>',about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',sug:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>'});
 /* ---------- حول التطبيق ---------- */
 const ABOUT={url:'https://opthalmo.github.io/residents/',
  tag:'وقتك أثمن من أن يضيع بين الأوراق',
@@ -1916,8 +2005,8 @@ async function aboutShare(){
  try{await navigator.clipboard.writeText(ABOUT.url);toast('تم نسخ الرابط')}catch{prompt('انسخ الرابط',ABOUT.url)}
 }
 function aboutOpen(){dlg('about-d',`<div style="text-align:start">${aboutBody()}</div><div class="acts" style="margin-top:14px;justify-content:center"><button class="o" onclick="this.closest('dialog').close()">إغلاق</button></div>`)}
-const TDESC={today:'حضورك وانصرافك ومناوبات اليوم',about:'تعريف بالتطبيق ومشاركته',prog:'البرنامج الشهري والتبديل',req:'إجازات وأذونات وأرصدتك',shifts:'مناوباتك القادمة',dash:'مؤشرات الحضور والغياب',abs:'الغيابات والمناوبات المكشوفة',cal:'تقويم الإجازات',appr:'طلبات بانتظار قرارك',rc:'جلسات التفقد اللحظي',fix:'طلبات تصحيح الحضور',rep:'تقارير التفقد',exp:'تصدير ملفات Excel',depts:'الأقسام والدوام',users:'المستخدمون والأدوار',sug:'اقتراحاتك وملاحظاتك'};
-const TGROUPS=[['المناوبات والإجازات',['today','ann','prog','shifts','req','cal']],['المتابعة',['rc','abs','fix','dash']],['الإدارة',['appr','gen','imp','rep','exp','users','depts']],['أخرى',['sug','about']]];
+const TDESC={today:'حضورك وانصرافك ومناوبات اليوم',about:'تعريف بالتطبيق ومشاركته',prog:'البرنامج الشهري والتبديل',req:'إجازات وأذونات وأرصدتك',shifts:'مناوباتك القادمة',dash:'مؤشرات الحضور والغياب',abs:'الغيابات والمناوبات المكشوفة',cal:'تقويم الإجازات',appr:'طلبات بانتظار قرارك',rc:'جلسات التفقد اللحظي',fix:'طلبات تصحيح الحضور',radd:'تسجيل إجازة أو إذن لمقيم',rep:'تقارير التفقد',exp:'تصدير ملفات Excel',depts:'الأقسام والدوام',users:'المستخدمون والأدوار',sug:'اقتراحاتك وملاحظاتك'};
+const TGROUPS=[['المناوبات والإجازات',['today','ann','prog','shifts','req','cal']],['المتابعة',['rc','abs','fix','radd','dash']],['الإدارة',['appr','gen','imp','rep','exp','users','depts']],['أخرى',['sug','about']]];
 /* ---------- تثبيت التطبيق ---------- */
 let insEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();insEv=e});
@@ -1955,7 +2044,7 @@ function shell(){
  if(canAbs())T.splice(1,0,['dash','المؤشرات']);
  if(canAppr()||swapAppr)T.push(['appr','الموافقات']);
  if(canAbs())T.push(['abs','الغيابات'],['cal','تقويم الإجازات']);
- if(canRc())T.push(['rc','التفقد'],['fix','تصحيح الحضور']);
+ if(canRc())T.push(['rc','التفقد'],['fix','تصحيح الحضور'],['radd','تسجيل إجازة أو إذن']);
  if(canRc()||has('hr_officer'))T.push(['rep','التقارير']);
  if(canRc()||has('hr_officer')||isAdmin()||swapAppr)T.push(['exp','تصدير']);
  if(canRc())T.push(['gen','توليد البرنامج'],['imp','رفع البرنامج']);
@@ -1988,7 +2077,7 @@ function go(t){
  M(old||'<div class="sk"></div><div class="sk" style="height:150px"></div><div class="sk"></div>');
  if(old)$('#main').inert=true;
  window.scrollTo({top:0});
- run(async()=>{try{await ({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,imp:vImp,gen:vGen,rep:vRep,exp:vExp,sug:vSug,ann:vAnn,about:vAbout})[t]();if(n===navSeq&&!['gen','imp'].includes(t)&&!(t==='prog'&&prgEdit)&&!$('#main').inert)seen[t]=$('#main').innerHTML}catch(e){if(tab===t)M(`<div class="card empty">تعذّر تحميل الصفحة.<br><br><button onclick="go('${t}')">إعادة المحاولة</button></div>`);throw e}});
+ run(async()=>{try{await ({today:vToday,req:vReq,shifts:()=>vShifts('mine'),prog:()=>vShifts('prog'),abs:vAbs,dash:vDash,cal:vCal,appr:vAppr,rc:vRc,fix:vFix,depts:vDepts,users:vUsers,imp:vImp,radd:vRAdd,gen:vGen,rep:vRep,exp:vExp,sug:vSug,ann:vAnn,about:vAbout})[t]();if(n===navSeq&&!['gen','imp','radd'].includes(t)&&!(t==='prog'&&prgEdit)&&!$('#main').inert)seen[t]=$('#main').innerHTML}catch(e){if(tab===t)M(`<div class="card empty">تعذّر تحميل الصفحة.<br><br><button onclick="go('${t}')">إعادة المحاولة</button></div>`);throw e}});
 }
 
 /* ---------- تصدير البرنامج PDF (طباعة المتصفح: اختر "حفظ كـ PDF") ---------- */
