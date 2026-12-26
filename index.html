@@ -370,7 +370,7 @@ const canRc=()=>has('super_admin','hospital_admin','department_head','chief_resi
 const canAppr=()=>has('super_admin','hospital_admin','department_head');
 const canAbs=()=>swapAppr||canRc()||has('hr_officer','program_director');
 function toast(m,bad){const t=$('#t');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',4500)}
-async function run(f){try{await f()}catch(e){toast(e.message||String(e),1)}}
+async function run(f){try{await f()}catch(e){toast(e.message||e.details||e.hint||e.error_description||(e.code?'خطأ '+e.code:String(e)),1)}}
 async function call(n,a){const {data,error}=await sb.rpc(n,a||{});if(error)throw error;return data}
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 const M=h=>{const m=$('#main');m.inert=false;m.innerHTML=h;cuRun(m)};
@@ -621,12 +621,12 @@ async function vReq(){
   <div><label>النوع</label><select id="lt">${types.map(t=>`<option value="${t.id}">${E(t.name_ar)}${t.requires_attachment?' (مستند إلزامي)':''}</option>`).join('')}</select></div>
   <div><label>مستند (PDF أو صورة)</label><input id="lf" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"></div>
   <div><label>من</label><input id="ls" type="date" min="${today()}"></div><div><label>إلى</label><input id="le" type="date" min="${today()}"></div></div>
-  <br><label>السبب</label><input id="lr"><br><br><button onclick="run(subLeave)">إرسال الطلب</button></div>
+  <br><label>السبب (اختياري)</label><input id="lr"><br><br><button onclick="run(subLeave)">إرسال الطلب</button></div>
  <div class="card"><h3>طلب إذن</h3><div class="grid">
   <div><label>التاريخ</label><input id="pd" type="date" min="${today()}"></div>
   <div><label>النوع</label><select id="pt"><option value="personal">شخصي</option><option value="medical">صحي</option><option value="study">دراسي</option><option value="official">رسمي</option></select></div>
   <div><label>من</label><input id="pf" type="time"></div><div><label>إلى</label><input id="pe" type="time"></div></div>
-  <br><label>السبب</label><input id="pr"><br><br><button onclick="run(subPerm)">إرسال الطلب</button></div>
+  <br><label>السبب (اختياري)</label><input id="pr"><br><br><button onclick="run(subPerm)">إرسال الطلب</button></div>
  <div class="card"><h3>طلباتي</h3>${ls.map(r=>`<div class="row"><span>${E(r.leave_types?.name_ar)} · ${fd(r.start_date)} ← ${fd(r.end_date)} (${r.days_count} يوم)</span>
   <span class="acts"><span class="b ${r.status}">${RS[r.status]}</span>${cancel('leave',r)}</span></div>`).join('')}
   ${ps.map(r=>`<div class="row"><span>إذن · ${fd(r.permission_date)} · ${r.from_time.slice(0,5)}–${r.to_time.slice(0,5)}</span>
@@ -641,7 +641,7 @@ async function subLeave(){
  toast('تم إرسال طلب الإجازة');go('req');
 }
 async function subPerm(){
- await call('submit_permission_request',{_date:$('#pd').value,_from:$('#pf').value,_to:$('#pe').value,_type:$('#pt').value,_reason:$('#pr').value,_attachment_paths:[]});
+ await call('submit_permission_request',{_date:$('#pd').value,_from:$('#pf').value,_to:$('#pe').value,_type:$('#pt').value,_reason:$('#pr').value.trim()||null,_attachment_paths:[]});
  toast('تم إرسال طلب الإذن');go('req');
 }
 async function cancelReq(t,id){if(!confirm('إلغاء هذا الطلب؟'))return;await call('cancel_request',{_entity_type:t,_entity_id:id});toast('تم الإلغاء');go('req')}
@@ -681,7 +681,7 @@ function raForm(){
   :`<div class="g3"><div><label>التاريخ</label><input id="ra_d" type="date" value="${today()}"></div>
     <div><label>نوع الإذن</label><select id="ra_pt"><option value="personal">شخصي</option><option value="medical">صحي</option><option value="study">دراسي</option><option value="official">رسمي</option></select></div>
     <div><label>من</label><input id="ra_f" type="time"></div><div><label>إلى</label><input id="ra_t" type="time"></div></div>
-   <br><label>السبب</label><input id="ra_r"><br><br><button onclick="run(raSave)">تسجيل الإذن</button>`;
+   <br><label>السبب (اختياري)</label><input id="ra_r"><br><br><button onclick="run(raSave)">تسجيل الإذن</button>`;
 }
 async function raPick(){await Promise.all([raInfo(),raHist()])}
 async function raInfo(){
@@ -711,9 +711,8 @@ async function raSave(){
   const d=$('#ra_d').value,f=$('#ra_f').value,t=$('#ra_t').value;
   if(!d||!f||!t)throw new Error('أكمل بيانات الإذن');
   if(t<=f)throw new Error('وقت النهاية يجب أن يكون بعد البداية');
-  if(reason.length<3)throw new Error('اكتب سبب الإذن');
   if(!await ask(`تسجيل إذن للمقيم ${nm}\n${fd(d)} · ${f}–${t}\nسيُعتمد مباشرة.`,'تسجيل'))return;
-  await call('admin_add_permission',{_resident:r,_date:d,_from:f,_to:t,_type:$('#ra_pt').value,_reason:reason});
+  await call('admin_add_permission',{_resident:r,_date:d,_from:f,_to:t,_type:$('#ra_pt').value,_reason:reason||null});
   toast('تم تسجيل الإذن');
  }
  raForm();await raPick();
