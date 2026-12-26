@@ -626,7 +626,7 @@ async function vReq(){
   <div><label>التاريخ</label><input id="pd" type="date" min="${today()}"></div>
   <div><label>النوع</label><select id="pt"><option value="personal">شخصي</option><option value="medical">صحي</option><option value="study">دراسي</option><option value="official">رسمي</option></select></div>
   <div><label>من</label><input id="pf" type="time"></div><div><label>إلى</label><input id="pe" type="time"></div></div>
-  <br><label>السبب (اختياري)</label><input id="pr"><br><br><button onclick="run(subPerm)">إرسال الطلب</button></div>
+  <br><label>السبب (اختياري)</label><input id="pmr"><br><br><button onclick="run(subPerm)">إرسال الطلب</button></div>
  <div class="card"><h3>طلباتي</h3>${ls.map(r=>`<div class="row"><span>${E(r.leave_types?.name_ar)} · ${fd(r.start_date)} ← ${fd(r.end_date)} (${r.days_count} يوم)</span>
   <span class="acts"><span class="b ${r.status}">${RS[r.status]}</span>${cancel('leave',r)}</span></div>`).join('')}
   ${ps.map(r=>`<div class="row"><span>إذن · ${fd(r.permission_date)} · ${r.from_time.slice(0,5)}–${r.to_time.slice(0,5)}</span>
@@ -641,7 +641,7 @@ async function subLeave(){
  toast('تم إرسال طلب الإجازة');go('req');
 }
 async function subPerm(){
- await call('submit_permission_request',{_date:$('#pd').value,_from:$('#pf').value,_to:$('#pe').value,_type:$('#pt').value,_reason:$('#pr').value.trim()||null,_attachment_paths:[]});
+ await call('submit_permission_request',{_date:$('#pd').value,_from:$('#pf').value,_to:$('#pe').value,_type:$('#pt').value,_reason:$('#pmr').value.trim()||null,_attachment_paths:[]});
  toast('تم إرسال طلب الإذن');go('req');
 }
 async function cancelReq(t,id){if(!confirm('إلغاء هذا الطلب؟'))return;await call('cancel_request',{_entity_type:t,_entity_id:id});toast('تم الإلغاء');go('req')}
