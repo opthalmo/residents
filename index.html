@@ -767,11 +767,11 @@ async function vShifts(mode='mine'){
   :'<div class="card"><span class="b pending">انتهت مهلة التبديل المباشر</span><br><span class="mut">أي تبديل الآن يُرسل للزميل ثم للمعتمدين للموافقة أو الرفض.</span></div>';
  }
  const mineH=res?`<div class="card"><h3>مناوباتي القادمة</h3>${mine.map(x=>`<div class="row"><span>${fd(x.shift_date)} · ${E(x.template_name)}</span>
-  ${x.pending_swap_id?'<span class="b pending_approval">طلب تبديل قائم</span>':sw===null?'':`<button class="o s" onclick="run(()=>swPick('${x.assignment_id}'))">تبديل</button>`}</div>`).join('')||'<p class="mut">لا توجد مناوبات مسندة</p>'}</div><div id="swpick"></div>`:'';
+  ${x.pending_swap_id?'<span class="b pending_approval">طلب تبديل قائم</span>':sw===null?'':`<span class="acts"><button class="o s" onclick="run(()=>swPick('${x.assignment_id}'))">تبديل</button><button class="o s" onclick="run(()=>swGivePick('${x.assignment_id}'))">تنازل لزميل</button></span>`}</div>`).join('')||'<p class="mut">لا توجد مناوبات مسندة</p>'}</div><div id="swpick"></div>`:'';
  const swH=res&&sw&&sw.length?`<div class="card"><h3>طلبات التبديل</h3>${sw.map(r=>{
   const t=r.my_side==='target'&&r.status==='pending_target',c=r.my_side==='requester'&&['pending_target','pending_approval'].includes(r.status);
   return `<div class="row"><span><b>${E(r.other_name)}</b> <span class="mut">· ${r.my_side==='requester'?'أنت طلبت':'طلب منك'}</span><br>
-   <span class="mut">تعطي: ${sh(r.give_date,r.give_template)} ← تأخذ: ${sh(r.get_date,r.get_template)}${r.decision_note?'<br>'+E(r.decision_note):''}${t?'<br>'+(r.in_window?'قبولك يعتمد التبديل مباشرة':'قبولك يحيل الطلب للمعتمدين'):''}</span></span>
+   <span class="mut">${!r.get_date?'تتنازل عن: '+sh(r.give_date,r.give_template)+' (بدون مقابل)':!r.give_date?'يتنازل لك عن: '+sh(r.get_date,r.get_template)+' (بدون مقابل)':'تعطي: '+sh(r.give_date,r.give_template)+' ← تأخذ: '+sh(r.get_date,r.get_template)}${r.decision_note?'<br>'+E(r.decision_note):''}${t?'<br>'+(r.in_window?'قبولك يعتمد التبديل مباشرة':'قبولك يحيل الطلب للمعتمدين'):''}</span></span>
    <span class="acts"><span class="b ${r.status}">${SW[r.status]||r.status}</span>${t?`<button class="s" onclick="run(()=>swResp('${r.swap_id}',true))">قبول</button><button class="d s" onclick="run(()=>swResp('${r.swap_id}',false))">رفض</button>`:''}${c?`<button class="d s" onclick="run(()=>swCancel('${r.swap_id}'))">إلغاء</button>`:''}</span></div>`}).join('')}</div>`:'';
  const pubH=mgr&&deps.length?`<div class="card"><h3>نشر البرنامج</h3><div class="g3"><div><label>القسم</label><select id="spd">${deps.map(d=>`<option value="${d.id}" ${d.id===swDept?'selected':''}>${E(d.name_ar)}</option>`).join('')}</select></div>
   <div><label>الشهر</label><input id="spm" type="month" value="${swMonth}"></div></div>
@@ -803,6 +803,17 @@ async function swPick(id){
  $('#swpick').innerHTML=`<div class="card" style="border-color:var(--teal)"><h3>اختر المناوبة التي تريد التبديل معها</h3><p class="mut">التبديل بين نفس المستوى فقط: الأول مع الأول، والثاني مع الثاني، والثالث مع الثالث.</p>${c.length?`<label>المناوبة المقابلة</label><select id="swt">${c.map(x=>`<option value="${x.assignment_id}">${fd(x.shift_date)} · ${E(x.template_name)} · ${E(x.resident_name)}</option>`).join('')}</select><br><br>
   <label>السبب (اختياري)</label><input id="swr"><br><br><div class="acts"><button onclick="run(()=>swSend('${id}'))">إرسال الطلب</button><button class="o" onclick="$('#swpick').innerHTML=''">إغلاق</button></div>`:'<p class="mut">لا توجد مناوبات متاحة للتبديل معها من نفس المستوى (قد تسبب تعارضاً، أو لم يُنشر برنامجها بعد).</p>'}</div>`;
  $('#swpick').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function swGivePick(id){
+ const c=await call('swap_give_candidates',{_assignment:id});
+ $('#swpick').innerHTML=`<div class="card" style="border-color:var(--teal)"><h3>التنازل عن المناوبة لزميل</h3><p class="mut">تنتقل المناوبة إلى الزميل بدون مقابل. يجب أن يكون من نفس رتبة المناوبة: الأول مع الأول، والثاني مع الثاني، والثالث مع الثالث. تنتقل بعد قبوله، وبعد مهلة اليومين من نشر البرنامج تحتاج موافقة المعتمدين.</p>${c.length?`<label>الزميل</label><select id="swg">${c.map(x=>`<option value="${x.resident_id}">${E(x.resident_name)}</option>`).join('')}</select><br><br>
+  <label>السبب (اختياري)</label><input id="swr"><br><br><div class="acts"><button onclick="run(()=>swGiveSend('${id}'))">إرسال الطلب</button><button class="o" onclick="$('#swpick').innerHTML=''">إغلاق</button></div>`:'<p class="mut">لا يوجد زميل مناسب (من نفس الرتبة وبدون تعارض)، أو لم يُنشر البرنامج بعد.</p><div class="acts"><button class="o" onclick="$(\'#swpick\').innerHTML=\'\'">إغلاق</button></div>'}</div>`;
+ $('#swpick').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function swGiveSend(id){
+ const t=$('#swg').value;if(!t)throw new Error('اختر الزميل');
+ await call('swap_give_request',{_my_assignment:id,_target:t,_reason:$('#swr').value||null});
+ toast('تم إرسال الطلب للزميل');go('shifts');
 }
 async function swSend(id){
  const t=$('#swt').value;if(!t)throw new Error('اختر المناوبة المقابلة');
@@ -1158,8 +1169,8 @@ function calShow(d){
 }
 
 /* ---------- الموافقات ---------- */
-const swCard=sw=>`<div class="card"><h3>طلبات تبديل المناوبات بانتظار قرارك</h3>${sw.map(r=>`<div class="row"><span><b>${E(r.requester_name)}</b> ⇄ <b>${E(r.target_name)}</b><br>
-  <span class="mut">${E(r.requester_name)} يعطي: ${sh(r.req_date,r.req_template)} · ${E(r.target_name)} يعطي: ${sh(r.tgt_date,r.tgt_template)}${r.reason?'<br>السبب: '+E(r.reason):''}</span></span>
+const swCard=sw=>`<div class="card"><h3>طلبات تبديل المناوبات بانتظار قرارك</h3>${sw.map(r=>`<div class="row"><span><b>${E(r.requester_name)}</b> ${r.tgt_date?'⇄':'←'} <b>${E(r.target_name)}</b><br>
+  <span class="mut">${E(r.requester_name)} ${r.tgt_date?'يعطي: '+sh(r.req_date,r.req_template)+' · '+E(r.target_name)+' يعطي: '+sh(r.tgt_date,r.tgt_template):'يتنازل عن: '+sh(r.req_date,r.req_template)+' إلى '+E(r.target_name)+' (بدون مقابل)'}${r.reason?'<br>السبب: '+E(r.reason):''}</span></span>
   <span class="acts"><button class="s" onclick="run(()=>swDec('${r.swap_id}',true))">اعتماد</button><button class="d s" onclick="run(()=>swDec('${r.swap_id}',false))">رفض</button></span></div>`).join('')||'<p class="mut">لا توجد طلبات تبديل معلّقة</p>'}</div>`;
 async function swDec(id,ok){
  let n=null;if(!ok){n=prompt('سبب الرفض (إلزامي):');if(!n)return}
@@ -1630,7 +1641,7 @@ function uForm(p,r,rl){
   <div><label>سنة الإقامة</label><select id="uy">${['R1','R2','R3','R4','R5'].map(y=>`<option ${r?.training_year===y?'selected':''}>${y}</option>`).join('')}</select></div>
   <div><label>حالة المقيم</label><select id="us">${Object.entries(RSN).map(([k,l])=>`<option value="${k}" ${r?.status===k?'selected':''}>${l}</option>`).join('')}</select></div></div><br>
   <div class="acts"><button class="s" onclick="run(()=>saveUser('${p.id}'))">حفظ</button><button class="o s" onclick="editId=null;rU()">إغلاق</button>
-  <button class="d s" onclick="run(()=>resetPw('${p.id}'))">إعادة تعيين كلمة المرور</button></div>
+  <button class="d s" onclick="run(()=>resetPw('${p.id}'))">إعادة تعيين كلمة المرور</button>${isAdmin()&&r&&p.id!==me.id?`<button class="d s" onclick="run(()=>userDelOpen('${p.id}'))">حذف المقيم</button>`:''}</div>
   <h3 style="margin-top:14px;font-size:14px">الأدوار</h3>
   ${rl.map(x=>`<div class="row"><span>${RN[x.role]}${x.department_id?' – '+E(UD.deps.find(d=>d.id===x.department_id)?.name_ar||''):''}</span>
    ${sa?`<button class="d s" onclick="run(()=>delRole('${x.id}'))">إزالة</button>`:''}</div>`).join('')||'<p class="mut">لا أدوار إضافية</p>'}
@@ -1652,6 +1663,31 @@ async function addRole(id){
  toast('تمت إضافة الدور');go('users');
 }
 async function delRole(rid){if(!confirm('إزالة هذا الدور؟'))return;await q(sb.from('user_roles').delete().eq('id',rid));toast('تمت الإزالة');go('users')}
+/* حذف مقيم (للإدارة): معاينة ثم تأكيد بكتابة الاسم. إذا كان محمياً نعرض الأرشفة بدلاً منه */
+async function userDelOpen(id){
+ const p=UD.ps.find(x=>x.id===id),r=p&&R1(p);if(!r)return;
+ const s=await call('admin_delete_resident',{_resident:r.id,_dry_run:true}),c=s.counts,nm=s.name||p.full_name_ar;
+ const ul=a=>`<ul style="text-align:start;line-height:2;padding-inline-start:20px;margin:8px 0">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ if(s.blockers.length){
+  dlg('deldlg',`<h3>تعذّر حذف ${E(nm)}</h3>${ul(s.blockers.map(E))}<p class="mut" style="text-align:start">بدل الحذف، «الأرشفة» تخفي المقيم من القوائم وتعطّل حسابه وتُبقي كل سجلاته.</p><div class="acts" style="justify-content:center"><button onclick="run(()=>userArchive('${id}'))">أرشفة المقيم</button><button class="o" onclick="$('#deldlg').close()">إغلاق</button></div>`);
+  return;
+ }
+ dlg('deldlg',`<h3>حذف ${E(nm)} نهائياً</h3><p class="mut" style="text-align:start">سيُحذف حسابه وكل ما يخصه، ولا يمكن التراجع:</p>${ul([`سجلات الحضور: <b>${c.attendance}</b>`,`الإجازات: <b>${c.leaves}</b> · الأذونات: <b>${c.permissions}</b>`,`مناوبات سابقة: <b>${c.shifts_past}</b> · قادمة: <b>${c.shifts_future}</b>`])}<label style="text-align:start">اكتب الاسم للتأكيد</label><input id="delc" autocomplete="off" placeholder="${E(nm)}"><br><br><div class="acts" style="justify-content:center"><button class="d" onclick="run(()=>userDelGo('${id}'))">حذف نهائي</button><button class="o" onclick="$('#deldlg').close()">إلغاء</button></div>`);
+}
+async function userDelGo(id){
+ const p=UD.ps.find(x=>x.id===id),r=p&&R1(p);if(!r)return;
+ if(($('#delc')?.value||'').trim()!==(p.full_name_ar||'').trim())throw new Error('الاسم المكتوب لا يطابق الاسم');
+ await call('admin_delete_resident',{_resident:r.id,_dry_run:false});
+ $('#deldlg')?.close();editId=null;try{delete seen.users}catch(e){}toast('تم حذف المقيم');go('users');
+}
+async function userArchive(id){
+ const p=UD.ps.find(x=>x.id===id),r=p&&R1(p);if(!r)return;
+ if(id===me.id)throw new Error('لا يمكنك أرشفة حسابك');
+ if(!await ask(`أرشفة ${p.full_name_ar}؟ يُعطَّل حسابه ويُعتبر متخرجاً، وتبقى كل سجلاته.`,'أرشفة'))return;
+ await q(sb.from('profiles').update({is_active:false}).eq('id',id));
+ await q(sb.from('residents').update({status:'graduated'}).eq('id',r.id));
+ $('#deldlg')?.close();editId=null;try{delete seen.users}catch(e){}toast('تمت الأرشفة');go('users');
+}
 /* ---------- التقارير (مبنية على التفقد) ---------- */
 let REP=[];
 const TY={morning:'صباحي',evening:'مسائي',night:'ليلي',random:'عشوائي'};
